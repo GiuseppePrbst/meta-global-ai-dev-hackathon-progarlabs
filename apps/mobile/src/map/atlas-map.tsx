@@ -147,7 +147,7 @@ export default function AtlasMap({
   currentParks.current = parks;
   const currentParkId = useRef(parkId);
   currentParkId.current = parkId;
-  // Mapa base vigente y si el estilo ya cargó: antes de `load` MapLibre no acepta cambios de capa.
+  // Mapa base vigente y si el estilo ya cargó: antes MapLibre no acepta cambios de capa.
   const currentBasemap = useRef(basemap);
   const styleReady = useRef(false);
   // La entrada larga de la etiqueta ocurre una sola vez, al abrir el mapa.
@@ -212,6 +212,7 @@ export default function AtlasMap({
     const markerMap = markers.current;
     let disposed = false;
     let reportedTileError = false;
+    let styleLoaded = false;
     import('maplibre-gl')
       .then(({ Map, Marker }) => {
         if (disposed || !container.current) return;
@@ -232,13 +233,21 @@ export default function AtlasMap({
         });
         instance.touchZoomRotate.disableRotation();
         mountOverlay(instance);
-        instance.once('load', () => {
+        const start = () => {
+          if (disposed || styleReady.current) return;
           styleReady.current = true;
           // Por si el interruptor cambió mientras cargaba el estilo.
           applyBasemap(instance);
           frameStage(instance, currentStage.current, insets.bottom, 1800);
           container.current?.classList.add('is-ready');
           onStatus('ready');
+        };
+        // `load` espera a las teselas, que sin conexión no llegan nunca. Con el primer error basta el
+        // estilo: el límite del parque y las tarjetas no necesitan el fondo.
+        instance.once('load', start);
+        instance.once('style.load', () => {
+          styleLoaded = true;
+          if (reportedTileError) start();
         });
         instance.on('move', () => drawOverlay(instance));
         instance.on('resize', () => drawOverlay(instance));
@@ -246,6 +255,7 @@ export default function AtlasMap({
           if (reportedTileError) return;
           reportedTileError = true;
           onStatus('tile-error');
+          if (styleLoaded) start();
         });
         instance.on('webglcontextlost', () => onStatus('failed'));
         instance.on('click', ({ originalEvent, lngLat }) => {

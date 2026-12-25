@@ -54,6 +54,7 @@ appId: com.progarlabs.wiloquest
 - takeScreenshot: 06-parque-sin-conexion
 - tapOn: 'Ver los senderos de.*'
 - waitForAnimationToEnd
+- assertNotVisible: 'Cargando mapa base…'
 - takeScreenshot: 07-senderos
 - repeat:
     times: 12

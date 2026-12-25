@@ -234,7 +234,7 @@ export function UpcomingLevels({ level }: { level: LevelProgress }) {
             style={[styles.upcomingItem, i > 0 && { borderLeftWidth: StyleSheet.hairlineWidth, borderColor: color.outlineVariant, paddingLeft: space.md }]}
             accessible accessibilityLabel={`${t.profile.levels[next.id]}, ${t.profile.nextLevelGoal(next.min)}`}>
             <LevelMedal id={next.id} size={48} />
-            <View style={styles.grow}>
+            <View>
               <Text variant="titleSmall">{t.profile.levels[next.id]}</Text>
               <Text variant="bodySmall" tone="onSurfaceVariant">{t.profile.nextLevelGoal(next.min)}</Text>
             </View>
@@ -361,7 +361,7 @@ const styles = StyleSheet.create({
   chevron: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
   upcoming: { gap: space.sm, padding: space.md, borderRadius: radius.lg, borderWidth: 1 },
   upcomingRow: { flexDirection: 'row', gap: space.md },
-  upcomingItem: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  upcomingItem: { flex: 1, gap: space.xs },
   list: { borderRadius: radius.lg, borderWidth: 1, paddingHorizontal: space.md },
   row: { flexDirection: 'row', alignItems: 'flex-start', gap: space.md, paddingVertical: space.md },
   thumb: { width: 56, height: 56, borderRadius: radius.md, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },

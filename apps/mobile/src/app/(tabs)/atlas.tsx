@@ -1,3 +1,5 @@
+import { useIsFocused } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { BackHandler, type LayoutChangeEvent, Linking, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown, FadeOutDown, SlideInDown, useReducedMotion } from 'react-native-reanimated';
@@ -32,6 +34,7 @@ const bottomInset = (cardHeight: number) => cardHeight + space.md + NAVIGATION_B
 export default function MapScreen() {
   const { color } = useTheme();
   const reducedMotion = useReducedMotion();
+  const focused = useIsFocused();
   const [status, setStatus] = useState<'loading' | AtlasMapStatus>('loading');
   const [tileError, setTileError] = useState(false);
   const [basemap, setBasemap] = useState<Basemap>(DEFAULT_BASEMAP);
@@ -113,6 +116,7 @@ export default function MapScreen() {
   return (
     <View style={[styles.screen, { backgroundColor: color.dark }]}
       onLayout={(event) => setScreenHeight(event.nativeEvent.layout.height)}>
+      {focused ? <StatusBar style="light" /> : null}
       {mounted && status !== 'failed' ? (
         <AtlasMap
           ref={map}

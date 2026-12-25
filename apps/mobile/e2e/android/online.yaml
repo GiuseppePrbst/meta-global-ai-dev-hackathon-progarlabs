@@ -20,8 +20,10 @@ appId: com.progarlabs.wiloquest
 - back
 - tapOn: 'Identificar'
 - extendedWaitUntil:
-    visible: 'Tomar foto para identificar'
-    timeout: 30000
+    visible:
+      text: 'Tomar foto para identificar'
+      enabled: true
+    timeout: 60000
 - waitForAnimationToEnd
 - tapOn: 'Tomar foto para identificar'
 - extendedWaitUntil:
