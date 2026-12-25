@@ -46,7 +46,8 @@
         {
           "cameraPermission": "WiloQuest usa la cámara para fotografiar hojas y corteza al identificar árboles.",
           "microphonePermission": "WiloQuest usa el micrófono solo mientras le hablas a Wilo.",
-          "recordAudioAndroid": false
+          "recordAudioAndroid": false,
+          "barcodeScannerEnabled": false
         }
       ],
       [

@@ -16,7 +16,7 @@ El APK de CI va firmado con la clave pública de depuración: sirve para probar,
 
 ```bash
 zip -d app-release.apk 'lib/x86_64/*' 'META-INF/*'
-zipalign -P 16 4 app-release.apk alineado.apk
+zipalign 4 app-release.apk alineado.apk
 apksigner sign --ks CLAVE.jks --out wiloquest.apk alineado.apk
 ```
 
