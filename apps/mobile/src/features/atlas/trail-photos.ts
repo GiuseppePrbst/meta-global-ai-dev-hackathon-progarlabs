@@ -1,8 +1,6 @@
 import type { ImageSourcePropType } from 'react-native';
 
-import { demoShapeIndex } from '@/features/atlas/demo-trail';
-
-// Foto de portada de cada sendero, fija según su trazado de demostración. Ninguna muestra el sendero:
+// Foto de portada de cada sendero, siempre la misma para el mismo sendero. Ninguna muestra el sendero:
 // son fotos de referencia con licencia de Wikimedia Commons (ver assets/images/reference/ATTRIBUTION.md).
 // La primera fue tomada en el PN Puyehue; las demás son fotos de especies del catálogo, reutilizadas
 // como portada, y no prueban presencia de la especie en el sendero.
@@ -43,7 +41,8 @@ const trailPhotos: TrailPhoto[] = [
   },
 ];
 
-/** Portada del sendero `trailId`: siempre la misma para el mismo sendero. */
+/** Portada del sendero `trailId`, elegida por la suma de los caracteres de su id. */
 export function getTrailPhoto(trailId: string): TrailPhoto {
-  return trailPhotos[demoShapeIndex(trailId) % trailPhotos.length];
+  const sum = [...trailId].reduce((total, char) => total + char.charCodeAt(0), 0);
+  return trailPhotos[sum % trailPhotos.length];
 }

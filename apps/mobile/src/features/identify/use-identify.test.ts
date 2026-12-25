@@ -24,11 +24,8 @@ describe('libraryPhoto', () => {
     expect(libraryPhoto({ uri: 'file:///cache/sin-extension' })).toBeNull();
   });
 
-  it('sin tamaño conocido no lo da por grande', () => {
-    const photo = libraryPhoto({ uri: 'file:///cache/a.jpg', mimeType: 'image/jpeg', fileSize: null });
-    expect(photo?.sizeBytes).toBeNull();
-    expect(photo && isTooLarge(photo)).toBe(false);
+  it('en el teléfono el tamaño no importa: solo el servicio en línea tiene un máximo', () => {
     const big = libraryPhoto({ uri: 'file:///cache/a.jpg', mimeType: 'image/jpeg', fileSize: 10 * 1024 * 1024 + 1 });
-    expect(big && isTooLarge(big)).toBe(true);
+    expect(big && isTooLarge(big)).toBe(false);
   });
 });

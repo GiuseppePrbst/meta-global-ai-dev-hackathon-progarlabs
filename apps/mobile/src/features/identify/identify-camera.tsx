@@ -2,12 +2,13 @@ import { useQuery } from '@tanstack/react-query';
 import { CameraView, type CameraType, useCameraPermissions } from 'expo-camera';
 import { ImagePickerOptions, launchImageLibraryAsync, UIImagePickerPreferredAssetRepresentationMode } from 'expo-image-picker';
 import { router, useIsFocused } from 'expo-router';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, ActivityIndicator, Linking, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { apiBaseUrl } from '@/api/client';
 import { fetchDemoStatus } from '@/api/demo-status';
-import { IDENTIFY_LIVE, identifyBaseUrl, identifyTransport } from '@/api/identify';
+import { IDENTIFY_LIVE } from '@/api/identify';
 import type { WiloConsents } from '@/domain/wilo';
 import { aiErrorMessage } from '@/features/api-error-message';
 import { useSpeciesCatalog } from '@/features/catalog/use-species';
@@ -28,7 +29,7 @@ const NOTICE_MS = 4000;
 const DEMO_STATUS_STALE_MS = 60_000;
 
 // Galería: una sola foto, sin recorte. `quality < 1` y el modo «compatible» de iOS hacen que el sistema
-// entregue JPEG en vez de HEIC, que la API rechazaría (415). El selector deja una copia en el caché.
+// entregue JPEG en vez de HEIC. El selector deja una copia en el caché.
 const LIBRARY_OPTIONS: ImagePickerOptions = {
   mediaTypes: ['images'],
   allowsEditing: false,
@@ -43,10 +44,9 @@ type Source = 'camera' | 'gallery';
 
 /**
  * Visor de cámara de Identificar, con la opción de elegir una foto de la galería. La foto (o la copia
- * que deja el selector de galería) queda en el caché solo hasta que POST /identify responde
- * (src/api/identify.ts, SIMULADO por defecto) y se borra en el acto. En mock la «candidata» es una
- * especie del catálogo elegida al azar (use-identify.ts), rotulada como prueba. La cámara solo corre
- * con la pestaña visible.
+ * que deja el selector de galería) queda en el caché solo mientras se analiza (use-identify.ts: en el
+ * teléfono, salvo que el modo en línea esté encendido) y se borra en el acto. La cámara solo corre con la
+ * pestaña visible.
  */
 export function IdentifyCamera() {
   const { color } = useTheme();
@@ -66,11 +66,11 @@ export function IdentifyCamera() {
   const [result, setResult] = useState<IdentifyAttempt | null>(null);
   const busy = capturing || identifying;
 
-  const statusSend = useMemo(() => identifyTransport(), []);
   const { data: status } = useQuery({
-    queryKey: ['identify', 'demo-status', IDENTIFY_LIVE],
-    queryFn: ({ signal }) => fetchDemoStatus(statusSend, identifyBaseUrl(), signal),
+    queryKey: ['identify', 'demo-status'],
+    queryFn: ({ signal }) => fetchDemoStatus(fetch, apiBaseUrl(), signal),
     staleTime: DEMO_STATUS_STALE_MS,
+    enabled: IDENTIFY_LIVE,
   });
   const closedReason = status && (!status.active || !status.features.includes('identify'))
     ? (status.active ? t.identify.featureClosed : t.identify.unavailable)
@@ -95,7 +95,7 @@ export function IdentifyCamera() {
     AccessibilityInfo.announceForAccessibility(text);
   };
 
-  /** Envía la foto a POST /identify y muestra el resultado. La foto se borra al terminar. */
+  /** Analiza la foto y muestra el resultado. La foto se borra al terminar. */
   const submit = async (photo: CapturedPhoto, given: WiloConsents) => {
     if (isTooLarge(photo)) {
       discardPhoto(photo);
@@ -147,10 +147,11 @@ export function IdentifyCamera() {
   const run = (source: Source, given: WiloConsents) =>
     void (source === 'camera' ? capture(given) : pickFromGallery(given));
 
-  /** Los consentimientos se piden antes de tomar o elegir la foto, nunca después. */
+  /** En línea, los consentimientos se piden antes de tomar o elegir la foto, nunca después. */
   const start = (source: Source) => {
     if (busy || closedReason) return;
-    if (missingConsents(consents, 'photo')) setConsentFor(source);
+    setResult(null);
+    if (IDENTIFY_LIVE && missingConsents(consents, 'photo')) setConsentFor(source);
     else run(source, consents);
   };
 
@@ -175,7 +176,7 @@ export function IdentifyCamera() {
     </>
   );
 
-  // Avisos sobre la foto: abstención de la API, demo cerrada o errores.
+  // Avisos sobre la foto: abstención, servicio en línea cerrado o errores.
   const messages = (
     <>
       {/* Aquí `result` nunca es una especie: esa vuelve antes con IdentifyResult. */}
@@ -203,7 +204,10 @@ export function IdentifyCamera() {
   );
 
   if (result?.kind === 'species') {
-    return <IdentifyResult species={result.species} outcome={result.outcome} onBack={() => setResult(null)} />;
+    return (
+      <IdentifyResult species={result.species} outcome={result.outcome} alternatives={result.alternatives}
+        onBack={() => setResult(null)} />
+    );
   }
 
   if (!permission) {
@@ -275,7 +279,7 @@ export function IdentifyCamera() {
         {messages}
         <View style={styles.controls}>
           <View style={styles.side}>
-            {/* `start` ignora el toque mientras hay una foto en curso o la demo está cerrada. */}
+            {/* `start` ignora el toque mientras hay una foto en curso o el servicio en línea está cerrado. */}
             <IconButton look="dark" label={t.identify.galleryA11y} onPress={() => start('gallery')}>
               <GalleryIcon color={color.onDark} />
             </IconButton>

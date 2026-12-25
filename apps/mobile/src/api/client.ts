@@ -1,3 +1,5 @@
+import { bundledResponse } from '@/api/snapshot';
+
 // Cliente HTTP de la API de Bosque Vivo. Es el único lugar que hace `fetch` al backend: las features
 // reciben tipos de `src/domain/` o un `ApiError`, nunca el JSON crudo ni un error de red sin clasificar.
 //
@@ -76,8 +78,16 @@ export function apiBaseUrl(): string {
   return url.replace(/\/+$/, '');
 }
 
-/** GET de un JSON contra la API configurada. */
-export function getJson<T>(path: string, signal?: AbortSignal): Promise<T> {
+/**
+ * GET de un JSON del atlas. Por defecto lo responde la copia incluida en la app (snapshot.ts), sin red.
+ * Con `EXPO_PUBLIC_API_URL` definida se consulta esa API, p. ej. para probar un backend en desarrollo.
+ */
+export async function getJson<T>(path: string, signal?: AbortSignal): Promise<T> {
+  if (!process.env.EXPO_PUBLIC_API_URL?.trim()) {
+    const body = bundledResponse(path);
+    if (body === undefined) throw new ApiError('http', 'No está en la copia del atlas', 404);
+    return body as T;
+  }
   return requestJson<T>(apiBaseUrl(), path, { signal });
 }
 

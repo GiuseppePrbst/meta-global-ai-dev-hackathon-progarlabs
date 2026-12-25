@@ -1,8 +1,6 @@
 import { useState } from 'react';
 import { Linking, StyleSheet, Switch, View } from 'react-native';
 
-import { IDENTIFY_LIVE } from '@/api/identify';
-import { WILO_LIVE } from '@/api/wilo';
 import { NO_CONSENTS, type WiloConsents } from '@/domain/wilo';
 import { type ConsentNeed, needsRights, PRIVACY_URL } from '@/features/wilo/wilo-consent';
 import { t } from '@/i18n/es-CL';
@@ -10,7 +8,7 @@ import { Button, ExternalIcon, Sheet, space, Text, TextButton, useTheme } from '
 
 type Props = {
   visible: boolean;
-  /** Qué se va a enviar: el audio y la foto piden también los derechos de uso. */
+  /** Qué se va a enviar: la foto pide también los derechos de uso. */
   need: ConsentNeed;
   /** `notice` de GET /demo/status; se muestra tal cual antes de enviar nada. */
   notice: string | null;
@@ -20,7 +18,7 @@ type Props = {
 };
 
 /**
- * Declaraciones antes del primer envío a Wilo. Cada interruptor empieza apagado (salvo lo que la
+ * Declaraciones antes del primer envío a un servicio en línea. Cada interruptor empieza apagado (salvo lo que la
  * persona ya aceptó en esta sesión) y «Aceptar y enviar» solo se habilita con todos los necesarios.
  */
 export function WiloConsentSheet({ visible, need, notice, initial, onAccept, onDismiss }: Props) {
@@ -41,20 +39,18 @@ function ConsentForm({ need, notice, initial, onAccept }: Omit<Props, 'visible' 
   const { color } = useTheme();
   const [given, setGiven] = useState<WiloConsents>({ ...NO_CONSENTS, ...initial });
   const rights = needsRights(need);
-  const live = need === 'photo' ? IDENTIFY_LIVE : WILO_LIVE;
   const ready = given.adult && given.externalProcessing && (!rights || given.rights);
   const toggle = (key: keyof WiloConsents) => (on: boolean) => setGiven((g) => ({ ...g, [key]: on }));
   return (
     <View style={styles.form}>
       {notice ? <Text variant="bodyMedium" tone="onDark">{notice}</Text> : null}
-      {!live ? <Text variant="bodySmall" tone="onDarkVariant">{c.mockNote}</Text> : null}
       <TextButton label={c.privacy} role="link" tone="onDark" onPress={() => void Linking.openURL(PRIVACY_URL)}
         trailing={<ExternalIcon color={color.onDark} size={18} />} />
       <ConsentRow label={c.adult} value={given.adult} onChange={toggle('adult')} />
-      <ConsentRow label={need === 'photo' ? c.externalPhoto : need === 'voice' ? c.externalVoice : c.external}
+      <ConsentRow label={need === 'photo' ? c.externalPhoto : c.external}
         value={given.externalProcessing} onChange={toggle('externalProcessing')} />
       {rights ? (
-        <ConsentRow label={need === 'photo' ? c.rightsPhoto : c.rights} value={given.rights} onChange={toggle('rights')} />
+        <ConsentRow label={c.rightsPhoto} value={given.rights} onChange={toggle('rights')} />
       ) : null}
       <View style={{ opacity: ready ? 1 : 0.5 }} pointerEvents={ready ? 'auto' : 'none'}
         accessibilityState={{ disabled: !ready }}>

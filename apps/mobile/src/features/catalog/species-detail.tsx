@@ -7,11 +7,11 @@ import type { SourceRef, Taxon } from '@/domain/taxon';
 import { getReferencePhoto } from '@/features/catalog/reference-photos';
 import { conservationSummary } from '@/features/catalog/taxon';
 import { useTaxonConservation } from '@/features/catalog/use-taxon';
-import { useGuideEntry } from '@/features/guide/use-guide';
+import { addToGuide, removeFromGuide, useGuideEntry } from '@/features/guide/use-guide';
 import { SpeciesSilhouette } from '@/features/species-art/species-silhouette';
 import { formatDate, rceCategory, t } from '@/i18n/es-CL';
 import {
-  CheckIcon, CoverImage, CubeIcon, DataRows, ExternalIcon, InfoIcon, LeafIcon, LoadingState, LockIcon, radius, space,
+  Button, ChatIcon, CheckIcon, CoverImage, DataRows, ExternalIcon, InfoIcon, LeafIcon, LoadingState, LockIcon, radius, space,
   Tag, Text, TextButton, type, useTheme, elevation,
 } from '@/ui';
 
@@ -95,14 +95,13 @@ export function SpeciesHero({ taxon, scrollY, barBottom, onNameLayout }: {
           <Animated.View pointerEvents="none" style={[styles.photo, { backgroundColor: color.dark }, veilStyle]} />
         </Animated.View>
 
-        {/* Abre el visor 3D a pantalla completa; por ahora muestra un modelo de prueba y lo dice. */}
-        <Pressable accessibilityRole="button" accessibilityLabel={t.detail.model3dA11y(taxon.commonName)} hitSlop={6}
-          onPress={() => router.push({ pathname: '/model/[id]', params: { id: taxon.id } })}
+        <Pressable accessibilityRole="button" accessibilityLabel={t.detail.askWiloA11y(taxon.commonName)} hitSlop={6}
+          onPress={() => router.push({ pathname: '/ask/[id]', params: { id: taxon.id } })}
           android_ripple={{ color: color.onDarkRipple, foreground: true }}
-          style={({ pressed }) => [styles.model3d, elevation.card,
+          style={({ pressed }) => [styles.askWilo, elevation.card,
             { backgroundColor: color.darkScrim, borderColor: color.darkOutline, shadowColor: color.shadow, opacity: pressed ? 0.85 : 1 }]}>
-          <CubeIcon color={color.onDark} size={18} />
-          <Text variant="labelLarge" tone="onDark">{t.detail.model3d}</Text>
+          <ChatIcon color={color.onDark} size={18} />
+          <Text variant="labelLarge" tone="onDark">{t.detail.askWilo}</Text>
         </Pressable>
       </View>
 
@@ -124,8 +123,7 @@ export function SpeciesHero({ taxon, scrollY, barBottom, onNameLayout }: {
         ) : null}
 
         {/* Su lugar en la guía personal: descubierta (check lima) o por descubrir (candado). */}
-        <View style={[styles.guide, { borderColor: color.darkOutline }]}
-          accessible accessibilityLabel={entry ? `${t.detail.inGuideTitle}. ${t.detail.inGuideBody(entry.addedAt)}` : `${t.detail.notInGuideTitle}. ${t.detail.notInGuideBody}`}>
+        <View style={[styles.guide, { borderColor: color.darkOutline }]}>
           <View style={[styles.guideIcon, { backgroundColor: entry ? color.lime : color.darkSurfaceHigh }]}>
             {entry ? <CheckIcon color={color.onLime} size={26} /> : <LockIcon color={color.onDarkVariant} size={22} />}
           </View>
@@ -135,7 +133,9 @@ export function SpeciesHero({ taxon, scrollY, barBottom, onNameLayout }: {
               {entry ? t.detail.inGuideBody(entry.addedAt) : t.detail.notInGuideBody}
             </Text>
           </View>
-          {entry ? null : <Tag label={t.pending.tag} tone="demo" />}
+          <Button size="compact" tone={entry ? 'ghost' : 'primary'} label={entry ? t.detail.removeFromGuide : t.detail.addToGuide}
+            accessibilityLabel={entry ? t.identify.removeFromGuideA11y(taxon.commonName) : t.identify.addToGuideA11y(taxon.commonName)}
+            onPress={() => void (entry ? removeFromGuide(taxon.id) : addToGuide(taxon.id))} />
         </View>
       </View>
     </View>
@@ -358,7 +358,7 @@ const styles = StyleSheet.create({
   hero: { width: '100%', aspectRatio: 1 / 0.92, maxHeight: 520 },
   photo: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, transformOrigin: 'top' },
   // Sobre la foto, por encima del borde redondeado de la identidad que la monta.
-  model3d: {
+  askWilo: {
     position: 'absolute', right: space.lg, bottom: radius.xl + space.md, flexDirection: 'row', alignItems: 'center',
     gap: space.sm, height: 36, paddingHorizontal: space.md, borderRadius: radius.full, borderWidth: 1, overflow: 'hidden',
   },

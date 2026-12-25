@@ -10,16 +10,13 @@ import { preloadWilo } from '@/features/onboarding/wilo';
 
 const KEY = 'bosque-vivo/onboarding-seen/v1';
 
-/** TEMPORAL, para pruebas: muestra la presentación en cada inicio. Volver a `false` antes de publicar. */
-const ALWAYS_SHOW = true;
-
 /** `undefined` mientras se lee del dispositivo. */
 const seen = createMemoryStore<boolean | undefined>(undefined);
 let loading: Promise<void> | undefined;
 
 function load() {
   loading ??= AsyncStorage.getItem(KEY)
-    .then((value) => !ALWAYS_SHOW && value === '1')
+    .then((value) => value === '1')
     .catch(() => false)
     // Si toca mostrarla, las poses de Wilo se precargan mientras el splash sigue visible.
     .then(async (value) => {
