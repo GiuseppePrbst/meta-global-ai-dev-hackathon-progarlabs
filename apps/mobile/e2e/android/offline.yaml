@@ -14,7 +14,8 @@ appId: com.progarlabs.wiloquest
       - tapOn: 'Siguiente'
 - tapOn: '¡A explorar!'
 
-# Identificar una foto de la galería, sin conexión.
+# La app abre en Especies. Identificar una foto de la galería, sin conexión.
+- tapOn: 'Identificar'
 - extendedWaitUntil:
     visible: 'Elegir una foto de la galería para identificar'
     timeout: 30000
@@ -54,6 +55,14 @@ appId: com.progarlabs.wiloquest
 - tapOn: 'Ver los senderos de.*'
 - waitForAnimationToEnd
 - takeScreenshot: 07-senderos
+- repeat:
+    times: 12
+    while:
+      notVisible: '.*Salto del Pudú.*'
+    commands:
+      - swipe:
+          start: 50%, 80%
+          end: 50%, 62%
 - tapOn: '.*Salto del Pudú.*'
 - scrollUntilVisible:
     element: 'Lo recorrí hoy'
@@ -69,10 +78,14 @@ appId: com.progarlabs.wiloquest
     timeout: 60000
 - assertNotVisible: '¡Hola, soy Wilo!'
 - tapOn: 'Diario'
-- extendedWaitUntil:
-    visible: 'Ulmo, en tu guía desde.*'
-    timeout: 20000
+- waitForAnimationToEnd
 - takeScreenshot: 09-diario
+- scrollUntilVisible:
+    element: 'Ulmo, en tu guía desde.*'
+- scrollUntilVisible:
+    element: 'Senderos'
+    direction: UP
+- tapOn: 'Senderos'
 - scrollUntilVisible:
     element: '.*Salto del Pudú.*'
 - takeScreenshot: 10-diario-senderos

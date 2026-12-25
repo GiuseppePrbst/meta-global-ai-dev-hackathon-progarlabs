@@ -78,31 +78,46 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      # Compiling takes over 20 minutes: a change in tests or docs reuses the APK of the same sources.
+      - id: cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: apps/mobile/app-release.apk
+          key: wiloquest-apk-${{ hashFiles('apps/mobile/src/**', 'apps/mobile/assets/**', 'apps/mobile/modules/**', 'apps/mobile/app.json', 'apps/mobile/package.json', 'apps/mobile/package-lock.json') }}
+      - if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: '24'
           cache: npm
           cache-dependency-path: apps/mobile/package-lock.json
-      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+      - if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: '17'
-      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
-      - run: npm ci
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      - if: steps.cache.outputs.cache-hit != 'true'
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+      - if: steps.cache.outputs.cache-hit != 'true'
+        run: npm ci
+      - if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: tree-classifier
           path: apps/mobile/modules/tree-classifier/android/src/main/assets
-      - run: npx expo prebuild --platform android --no-install
+      - if: steps.cache.outputs.cache-hit != 'true'
+        run: npx expo prebuild --platform android --no-install
         env:
           CI: '1'
       # x86_64 is only for the emulator.
-      - run: ./gradlew :app:assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a,x86_64
+      - if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          ./gradlew :app:assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a,x86_64
+          mv app/build/outputs/apk/release/app-release.apk ..
         working-directory: apps/mobile/android
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: wiloquest-apk
-          path: apps/mobile/android/app/build/outputs/apk/release/app-release.apk
+          path: apps/mobile/app-release.apk
           compression-level: 0
           if-no-files-found: error
 
@@ -149,3 +164,29 @@ jobs:
           name: emulator-results
           path: apps/mobile/e2e/android/results
           retention-days: 14
+
+  # With the label `entregar-apk`, leaves the tested APK and the screenshots in a draft release, which only
+  # people with write access can see. Nothing is published.
+  draft:
+    if: ${{ !cancelled() && needs.apk.result == 'success' && contains(github.event.pull_request.labels.*.name, 'entregar-apk') }}
+    needs: [apk, emulator]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: mobile-pr-${{ github.event.pull_request.number }}
+          COMMIT: ${{ github.event.pull_request.head.sha }}
+        run: |
+          zip -qr emulator-results.zip emulator-results
+          gh release delete "$TAG" --yes || true
+          gh release create "$TAG" --draft --prerelease --target "$COMMIT" --title "WiloQuest Android, prueba" \
+            --notes "Compilado desde $COMMIT. Firmado con la clave de depuración: no distribuir." \
+            wiloquest-apk/app-release.apk emulator-results.zip

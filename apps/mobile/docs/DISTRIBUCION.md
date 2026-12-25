@@ -10,6 +10,7 @@ El flujo [Mobile Android](../../../.github/workflows/mobile-android.yml) corre e
 2. **model:** arma el modelo del identificador. Los pesos no están en Git: descarga la red base en una revisión fija y le agrega la capa versionada `head.npz`.
 3. **apk:** `expo prebuild` y `gradlew assembleRelease`, para `arm64-v8a`, `armeabi-v7a` y `x86_64`.
 4. **emulator:** instala ese APK en un Android 14 emulado y hace los recorridos de `e2e/android/`, primero en modo avión. Deja capturas en el artefacto `emulator-results`.
+5. **draft:** solo si el PR lleva la etiqueta `entregar-apk`. Deja el APK y las capturas en un borrador de *release*, visible solo para quienes pueden escribir en el repositorio.
 
 El APK de CI va firmado con la clave pública de depuración: sirve para probar, no para entregar. Para la entrega se quita `x86_64` (solo lo usa el emulador), se alinea con `zipalign` y se firma con la clave de ProGarLabs:
 
