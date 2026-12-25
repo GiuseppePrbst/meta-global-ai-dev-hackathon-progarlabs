@@ -1,0 +1,21 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'com.progarlabs.treeclassifier'
+version = '1.0.0'
+
+android {
+  namespace "com.progarlabs.treeclassifier"
+  defaultConfig {
+    versionCode 1
+    versionName "1.0.0"
+    consumerProguardFiles "consumer-rules.pro"
+  }
+}
+
+dependencies {
+  implementation "com.microsoft.onnxruntime:onnxruntime-android:1.32.0"
+  implementation "androidx.exifinterface:exifinterface:1.4.1"
+}

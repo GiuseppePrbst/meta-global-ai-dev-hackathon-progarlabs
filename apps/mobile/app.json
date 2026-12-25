@@ -11,6 +11,14 @@
       "icon": "./assets/expo.icon"
     },
     "android": {
+      "package": "com.progarlabs.wiloquest",
+      "versionCode": 1,
+      "allowBackup": false,
+      "blockedPermissions": [
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.SYSTEM_ALERT_WINDOW"
+      ],
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -37,16 +45,16 @@
         "expo-camera",
         {
           "cameraPermission": "WiloQuest usa la cámara para fotografiar hojas y corteza al identificar árboles.",
-          "microphonePermission": "WiloQuest usa el micrófono solo mientras mantienes activa la pregunta por voz a Wilo.",
-          "recordAudioAndroid": false
+          "microphonePermission": "WiloQuest usa el micrófono solo mientras le hablas a Wilo.",
+          "recordAudioAndroid": false,
+          "barcodeScannerEnabled": false
         }
       ],
       [
-        "expo-audio",
+        "expo-speech-recognition",
         {
-          "microphonePermission": "WiloQuest usa el micrófono solo mientras mantienes activa la pregunta por voz a Wilo.",
-          "enableBackgroundPlayback": false,
-          "enableBackgroundRecording": false
+          "microphonePermission": "WiloQuest usa el micrófono solo mientras le hablas a Wilo.",
+          "speechRecognitionPermission": "WiloQuest usa el dictado de tu teléfono para escribir lo que le preguntas a Wilo."
         }
       ],
       [
@@ -54,7 +62,7 @@
         {
           "photosPermission": "WiloQuest abre tu galería solo cuando eliges una foto para identificar una especie.",
           "cameraPermission": "WiloQuest usa la cámara para fotografiar hojas y corteza al identificar árboles.",
-          "microphonePermission": "WiloQuest usa el micrófono solo mientras mantienes activa la pregunta por voz a Wilo."
+          "microphonePermission": "WiloQuest usa el micrófono solo mientras le hablas a Wilo."
         }
       ]
     ],

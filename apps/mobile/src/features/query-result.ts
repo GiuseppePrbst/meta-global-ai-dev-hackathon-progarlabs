@@ -1,7 +1,7 @@
 import { isApiError } from '@/api/client';
 
 // Forma del resultado de los hooks de datos, la misma que entrega TanStack Query (`data`,
-// `isPending`, `error`, `refetch`): al conectar la API, cada hook cambia por dentro y las pantallas no.
+// `isPending`, `error`, `refetch`): las pantallas no saben si detrás hay una consulta o un store local.
 
 export type QueryResult<T> = {
   data: T | undefined;
@@ -11,9 +11,11 @@ export type QueryResult<T> = {
   refetch: () => void;
 };
 
-/** Resultado ya resuelto de un mock local: nunca está cargando ni falla. */
-export function resolved<T>(data: T): QueryResult<T> {
-  return { data, isPending: false, error: null, refetch: () => {} };
+const noRefetch = () => {};
+
+/** Resultado de un store del dispositivo: está pendiente hasta que se lee, y nunca falla. */
+export function fromStore<T>(data: T | undefined): QueryResult<T> {
+  return { data, isPending: data === undefined, error: null, refetch: noRefetch };
 }
 
 /**

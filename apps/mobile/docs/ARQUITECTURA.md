@@ -2,6 +2,21 @@
 
 Versión 27-10-2026, actualizada el 02-11-2026. Las versiones exactas de Expo SDK y librerías están **por verificar** al crear el proyecto y se fijarán en el lockfile; no se citan de memoria.
 
+## Estado vigente: beta de Android (25-12-2026)
+
+Lo que sigue más abajo registra cómo se llegó hasta aquí; donde lo contradiga, vale esta sección ([ADR 0004](adr/0004-inteligencia-en-el-telefono.md)).
+
+| Parte | Dónde | Cómo funciona |
+| --- | --- | --- |
+| Atlas incluido | `src/api/client.ts`, `src/api/snapshot.ts` | Sin `EXPO_PUBLIC_API_URL`, cada lectura sale de `src/data/snapshot.json`, con el mismo contrato que la API; lo que no está responde 404. |
+| Wilo | `src/features/wilo/` | `ask-wilo.ts` elige entre el motor del teléfono (`local-guide.ts`) y la API. La conversación se abre tras identificar o desde la ficha (`src/app/ask/[id].tsx`). |
+| Voz | `src/features/wilo/use-dictation.ts` | Dictado del teléfono; el texto queda en el campo para revisarlo. Sin servicio de voz, el micrófono no aparece. |
+| Identificar | `src/features/identify/local-identifier.ts`, `modules/tree-classifier/` | El módulo nativo prepara la foto y ejecuta el modelo; los umbrales y la decisión de abstenerse están en TypeScript. |
+| Datos de la persona | `src/features/persistent-store.ts` | Guía, senderos y guardadas en AsyncStorage. Un fallo al leer no pisa lo guardado, y uno al escribir se avisa. |
+| Senderos | `src/features/atlas/trail-info.tsx` | Ficha y «Lo recorrí hoy». No se dibuja ningún trazado: el atlas no lo tiene. |
+
+Se eliminaron los mocks, los datos y logros de prueba, el sendero sintético y el visor 3D.
+
 ## Stack
 
 | Área | Elección | Motivo |

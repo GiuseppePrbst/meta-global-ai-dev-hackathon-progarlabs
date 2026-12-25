@@ -1,0 +1,32 @@
+# Con conexión: el mapa descarga su fondo y la cámara toma una foto que no es un árbol.
+appId: com.progarlabs.wiloquest
+---
+- launchApp
+- extendedWaitUntil:
+    visible: 'Mapa'
+    timeout: 60000
+- tapOn: 'Mapa'
+- extendedWaitUntil:
+    visible: 'Abrir Parque Nacional Puyehue.*'
+    timeout: 60000
+- waitForAnimationToEnd:
+    timeout: 20000
+- assertNotVisible: 'Sin conexión para cargar el fondo del mapa.*'
+- takeScreenshot: 01-mapa
+- tapOn: 'Abrir Parque Nacional Puyehue.*'
+- waitForAnimationToEnd:
+    timeout: 20000
+- takeScreenshot: 02-parque
+- back
+- tapOn: 'Identificar'
+- extendedWaitUntil:
+    visible:
+      text: 'Tomar foto para identificar'
+      enabled: true
+    timeout: 60000
+- waitForAnimationToEnd
+- tapOn: 'Tomar foto para identificar'
+- extendedWaitUntil:
+    visible: 'Wilo no pudo reconocerla'
+    timeout: 90000
+- takeScreenshot: 03-no-es-un-arbol

@@ -30,7 +30,7 @@ export default function ProfileActivityScreen() {
           ) : (
             <EmptyState icon={TrailIcon} title={t.profile.activityEmptyTitle} body={t.profile.activityEmptyBody} />
           )}
-          <StatusBanner message={t.journal.demoNote} />
+          <StatusBanner message={t.journal.localNote} />
         </ScrollView>
       ) : (
         <LoadingState label={t.profile.loading} />

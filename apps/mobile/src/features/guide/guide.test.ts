@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 
 import type { Species } from '@/domain/species';
-import { collectedCount } from '@/features/guide/guide';
+import { addEntry, collectedCount, parseGuide, removeEntry } from '@/features/guide/guide';
 
 // Especies SINTÉTICAS: solo el id importa para contar el avance.
 const catalog = ['sintetica-a', 'sintetica-b', 'sintetica-c'].map((id) => ({ id }) as Species);
@@ -26,5 +26,23 @@ describe('collectedCount', () => {
       { speciesId: 'fuera-del-catalogo', addedAt: '2026-10-29' },
     ];
     expect(collectedCount(catalog, entries)).toBe(1);
+  });
+});
+
+describe('sumar y quitar', () => {
+  const first = { speciesId: 'sintetica-a', addedAt: '2026-10-28' };
+
+  it('sumar dos veces conserva la primera fecha', () => {
+    expect(addEntry([first], { speciesId: 'sintetica-a', addedAt: '2026-11-01' })).toEqual([first]);
+  });
+
+  it('quitar deja las demás', () => {
+    const other = { speciesId: 'sintetica-b', addedAt: '2026-10-29' };
+    expect(removeEntry([first, other], 'sintetica-a')).toEqual([other]);
+  });
+
+  it('al leer descarta entradas rotas y repetidas', () => {
+    expect(parseGuide([first, first, { speciesId: 3 }, null, { speciesId: 'x', addedAt: 'ayer' }])).toEqual([first]);
+    expect(parseGuide(null)).toEqual([]);
   });
 });

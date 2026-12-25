@@ -1,16 +1,18 @@
-import { describe, expect, it, jest } from '@jest/globals';
+import { beforeAll, describe, expect, it, jest } from '@jest/globals';
 
 import type { FetchLike } from '@/api/client';
-import {
-  guideQueryBody, postGuideQuery, questionWithContext, stripQuestionContext, toWiloReply, transcribeForm, WILO_LIVE,
-} from '@/api/wilo';
+import { guideQueryBody, postGuideQuery, questionWithContext, toWiloReply, WILO_LIVE } from '@/api/wilo';
 import type { WiloConsents } from '@/domain/wilo';
 
 // Datos SINTÉTICOS; el transporte es un espía, nada sale a la red.
 const given: WiloConsents = { adult: true, externalProcessing: true, rights: true };
 
+beforeAll(() => {
+  process.env.EXPO_PUBLIC_API_URL = 'https://api.invalid';
+});
+
 describe('modo por defecto', () => {
-  it('sin EXPO_PUBLIC_WILO_LIVE=true, Wilo usa el mock', () => {
+  it('sin EXPO_PUBLIC_WILO_LIVE=true, Wilo responde en el teléfono', () => {
     expect(WILO_LIVE).toBe(false);
   });
 });
@@ -28,14 +30,13 @@ describe('POST /guide/query', () => {
   it('antepone el contexto de la especie sin pasar de 2000 caracteres', () => {
     const body = guideQueryBody('¿Pregunta sintética?', given, 'Especie sintética');
     expect(body.question).toBe('Contexto: Especie sintética\nPregunta: ¿Pregunta sintética?');
-    expect(stripQuestionContext(body.question)).toBe('¿Pregunta sintética?');
     expect(questionWithContext('x'.repeat(2000), 'Especie sintética')).toHaveLength(2000);
   });
 
   it('hace POST a /guide/query por el transporte dado y convierte la respuesta', async () => {
     const spy = jest.fn<FetchLike>().mockResolvedValue(new Response(JSON.stringify({
       answer: 'Respuesta sintética', provider: 'meta', execution_status: 'completed', insufficient_evidence: false,
-      sources: [{ id: 's1' }], limitations: ['L'], correlation_id: 'c-1',
+      sources: [{ id: 's1', title: 'Fuente sintética', url: 'https://ejemplo.invalid' }, { id: 's2' }], limitations: ['L'], correlation_id: 'c-1',
     }), { status: 200, headers: { 'Content-Type': 'application/json' } }));
 
     const reply = await postGuideQuery(spy, '¿Pregunta sintética?', given);
@@ -47,20 +48,8 @@ describe('POST /guide/query', () => {
     expect((init.headers as Record<string, string>).Authorization).toBeUndefined();
     expect(reply).toEqual({
       text: 'Respuesta sintética', simulated: false, insufficientEvidence: false,
-      sources: [{ id: 's1' }], limitations: ['L'], correlationId: 'c-1',
+      sources: [{ title: 'Fuente sintética', url: 'https://ejemplo.invalid' }], limitations: ['L'], correlationId: 'c-1',
     });
-  });
-});
-
-describe('POST /guide/transcribe', () => {
-  it('arma el FormData con el archivo y los tres consentimientos', () => {
-    const audio = { uri: 'blob:sintetico', mimeType: 'audio/wav', fileName: 'pregunta.wav', durationMs: 1000 };
-    const form = transcribeForm(audio, { ...given, rights: false }, new Blob(['x'], { type: 'audio/wav' }));
-    expect(form.getAll('file')).toHaveLength(1);
-    expect(form.getAll('adult_confirmed')).toEqual(['true']);
-    expect(form.getAll('rights_confirmed')).toEqual(['false']);
-    expect(form.getAll('external_processing_confirmed')).toEqual(['true']);
-    expect(form.getAll('language_hint')).toEqual(['es']);
   });
 });
 

@@ -1,6 +1,6 @@
 // Parques y senderos del Knowledge Atlas (GET /parks/{id}, GET /parks/{id}/trails). Solo fichas: la API
-// no entrega polígonos ni trazados (`geometry_available` siempre es `false`), así que el dibujo del mapa
-// sale de datos locales (src/features/atlas/parks.ts y demo-trail.ts).
+// no entrega polígonos ni trazados (`geometry_available` siempre es `false`), así que el mapa dibuja
+// solo el límite del parque, con datos locales (src/features/atlas/parks.ts), y ningún sendero.
 
 /** Cita de una ficha del atlas (schema `SourceOut`). */
 export type AtlasSource = {

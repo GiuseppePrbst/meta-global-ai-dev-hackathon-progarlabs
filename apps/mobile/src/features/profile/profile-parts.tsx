@@ -8,7 +8,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Path, Stop } from 'react-native-svg';
 
 import type { Species } from '@/domain/species';
-import { estimatedMinutes } from '@/features/atlas/demo-trail';
 import { getTrailPhoto } from '@/features/atlas/trail-photos';
 import { useSpeciesCatalog } from '@/features/catalog/use-species';
 import { useGuide } from '@/features/guide/use-guide';
@@ -18,26 +17,24 @@ import { useWalks } from '@/features/journal/use-walks';
 import { Wilo } from '@/features/onboarding/wilo';
 import type { Activity } from '@/features/profile/activity';
 import type { LevelId, LevelProgress } from '@/features/profile/levels';
-import { mockAchievements } from '@/features/profile/mock-achievements';
 import type { AvatarTone, ProfileTag } from '@/features/profile/profile';
-import { formatDecimal, formatDuration, formatShortDate, t } from '@/i18n/es-CL';
+import { formatDecimal, formatShortDate, t } from '@/i18n/es-CL';
 import {
   BackIcon, ChevronIcon, type ColorToken, CoverImage, easeOutExpo, elevation, FootprintsIcon, IconButton, type IconComponent,
-  LeafIcon, MushroomIcon, ProgressBar, radius, space, StarIcon, Tag, Text, useTheme,
+  LeafIcon, MushroomIcon, ProgressBar, radius, space, StarIcon, Text, useTheme,
 } from '@/ui';
 
 // Piezas de la pestaña Perfil y de su historial. Todo lo que muestran sale del perfil local y del
-// diario (más un logro de prueba rotulado); nada se calcula aquí más que el texto. Con movimiento
-// reducido, todo aparece en su estado final.
+// diario; nada se calcula aquí más que el texto. Con movimiento reducido, todo aparece en su estado final.
 
-/** Catálogo, guía, recorridos y logros de prueba, o `undefined` mientras falte alguno. */
+/** Catálogo, guía y recorridos, o `undefined` mientras falte alguno. */
 export function useProfileInputs() {
   const { data: catalog } = useSpeciesCatalog();
   const { data: entries } = useGuide();
   const { data: walks } = useWalks();
   // Misma referencia mientras no cambien los datos, para que los cálculos memorizados no se repitan.
   return useMemo(
-    () => (catalog && entries && walks ? { catalog, entries, walks, achievements: mockAchievements } : undefined),
+    () => (catalog && entries && walks ? { catalog, entries, walks } : undefined),
     [catalog, entries, walks],
   );
 }
@@ -237,7 +234,7 @@ export function UpcomingLevels({ level }: { level: LevelProgress }) {
             style={[styles.upcomingItem, i > 0 && { borderLeftWidth: StyleSheet.hairlineWidth, borderColor: color.outlineVariant, paddingLeft: space.md }]}
             accessible accessibilityLabel={`${t.profile.levels[next.id]}, ${t.profile.nextLevelGoal(next.min)}`}>
             <LevelMedal id={next.id} size={48} />
-            <View style={styles.grow}>
+            <View>
               <Text variant="titleSmall">{t.profile.levels[next.id]}</Text>
               <Text variant="bodySmall" tone="onSurfaceVariant">{t.profile.nextLevelGoal(next.min)}</Text>
             </View>
@@ -248,17 +245,17 @@ export function UpcomingLevels({ level }: { level: LevelProgress }) {
   );
 }
 
-type Described = { title: string; detail: string; a11yDetail?: string; test?: boolean };
+type Described = { title: string; detail: string; a11yDetail?: string };
 
 function describe(activity: Activity, catalog: Species[]): Described {
   switch (activity.kind) {
     case 'walk': {
+      if (activity.km === null) return { title: activity.trailName, detail: t.profile.activityWalkNoDistance };
       const km = formatDecimal(activity.km);
-      const duration = formatDuration(estimatedMinutes(activity.km));
       return {
         title: activity.trailName,
-        detail: t.profile.activityWalkDetail(km, duration),
-        a11yDetail: t.profile.activityWalkA11y(km, duration),
+        detail: t.profile.activityWalkDetail(km),
+        a11yDetail: t.profile.activityWalkA11y(km),
       };
     }
     case 'species': {
@@ -269,8 +266,6 @@ function describe(activity: Activity, catalog: Species[]): Described {
       const badge = t.journal.badges[activity.badgeId];
       return { title: t.profile.activityBadge, detail: `${badge.name}\n${badge.rule}` };
     }
-    case 'achievement':
-      return { title: t.profile.activityAchievement, detail: `${activity.achievement.name}\n${activity.achievement.rule}`, test: true };
   }
 }
 
@@ -284,8 +279,8 @@ function Thumb({ activity }: { activity: Activity }) {
       </View>
     );
   }
-  const earned = activity.kind === 'badge' || activity.kind === 'achievement';
-  const Icon = activity.kind === 'badge' ? badgeIcons[activity.badgeId] : activity.kind === 'achievement' ? StarIcon : LeafIcon;
+  const earned = activity.kind === 'badge';
+  const Icon = activity.kind === 'badge' ? badgeIcons[activity.badgeId] : LeafIcon;
   const ink = earned ? color.goldDeep : color.onLimeSoft;
   return (
     <View style={[styles.thumb, { backgroundColor: earned ? color.goldSoft : color.limeSoft }]}>
@@ -298,18 +293,15 @@ function Thumb({ activity }: { activity: Activity }) {
 function ActivityRow({ activity, catalog, index, last }: { activity: Activity; catalog: Species[]; index: number; last: boolean }) {
   const { color } = useTheme();
   const reducedMotion = useReducedMotion();
-  const { title, detail, a11yDetail, test } = describe(activity, catalog);
+  const { title, detail, a11yDetail } = describe(activity, catalog);
   const date = formatShortDate(activity.date);
   return (
     <Animated.View entering={reducedMotion ? undefined : subtleIn(index)}
       style={[styles.row, !last && { borderBottomWidth: StyleSheet.hairlineWidth, borderColor: color.outlineVariant }]}
-      accessible accessibilityLabel={`${test ? `${t.profile.activityTest}. ` : ''}${t.profile.activityA11y(title, a11yDetail ?? detail, date)}`}>
+      accessible accessibilityLabel={t.profile.activityA11y(title, a11yDetail ?? detail, date)}>
       <Thumb activity={activity} />
       <View style={styles.grow}>
-        <View style={styles.rowTitle}>
-          <Text variant="titleSmall" numberOfLines={1} style={styles.shrink}>{title}</Text>
-          {test ? <Tag label={t.profile.activityTest} tone="demo" /> : null}
-        </View>
+        <Text variant="titleSmall" numberOfLines={1}>{title}</Text>
         <Text variant="bodySmall" tone="onSurfaceVariant" numberOfLines={2}>{detail}</Text>
       </View>
       <Text variant="labelMedium" tone="onSurfaceVariant" style={styles.date}>{date}</Text>
@@ -350,7 +342,6 @@ const styles = StyleSheet.create({
   avatar: { alignItems: 'center', justifyContent: 'center' },
   tagLabel: { flexDirection: 'row', alignItems: 'center', gap: space.xs, marginTop: space.xxs },
   grow: { flex: 1, minWidth: 0 },
-  shrink: { flexShrink: 1 },
   cheer: { flexDirection: 'row', alignItems: 'flex-end', gap: space.md },
   bubble: {
     flex: 1,
@@ -370,10 +361,9 @@ const styles = StyleSheet.create({
   chevron: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
   upcoming: { gap: space.sm, padding: space.md, borderRadius: radius.lg, borderWidth: 1 },
   upcomingRow: { flexDirection: 'row', gap: space.md },
-  upcomingItem: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  upcomingItem: { flex: 1, gap: space.xs },
   list: { borderRadius: radius.lg, borderWidth: 1, paddingHorizontal: space.md },
   row: { flexDirection: 'row', alignItems: 'flex-start', gap: space.md, paddingVertical: space.md },
-  rowTitle: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   thumb: { width: 56, height: 56, borderRadius: radius.md, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
   date: { paddingTop: 2 },
 });

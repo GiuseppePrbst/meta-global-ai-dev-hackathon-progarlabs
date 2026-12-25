@@ -37,7 +37,6 @@ export default function ProfileSettingsScreen() {
 
           <Section title={t.profile.privacyTitle}>
             <DataRows rows={t.profile.privacyRows} />
-            <Text variant="bodySmall" tone="onSurfaceVariant">{t.profile.ageNote}</Text>
             <TextButton label={t.profile.replayOnboarding} onPress={resetOnboardingSeen} />
           </Section>
 

@@ -8,9 +8,9 @@ import { Button, radius, space, Tag, Text, useTheme } from '@/ui';
 type Miss = Exclude<IdentifyAttempt, { kind: 'species' }>;
 
 /**
- * Tarjeta sobre la cámara cuando POST /identify no propone una especie del catálogo: se abstiene, la
- * foto no sirve para decidir, la especie parece fuera del catálogo o la app no la conoce. Muestra
- * qué foto tomar después, si la API lo dice. Nunca inventa una especie.
+ * Tarjeta sobre la cámara cuando la foto no alcanza para proponer una especie del catálogo: la foto no
+ * sirve para decidir, la especie parece fuera del catálogo o la app no la conoce. Muestra qué foto tomar
+ * después, si se sabe. Nunca inventa una especie.
  */
 export function IdentifyMiss({ result, onDismiss }: { result: Miss; onDismiss: () => void }) {
   const { color } = useTheme();

@@ -1,0 +1,2 @@
+# Lo genera training/build_model.py; los pesos no se versionan.
+*.onnx

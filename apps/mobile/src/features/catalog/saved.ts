@@ -1,13 +1,19 @@
-import { createMemoryStore } from '@/features/memory-store';
+import { createPersistentStore } from '@/features/persistent-store';
 
-// Especies guardadas con el marcador de la lista. Viven en memoria mientras la app está abierta:
-// todavía no hay almacenamiento local, así que se pierden al cerrarla.
+// Especies guardadas con el marcador de la lista, en el dispositivo.
 
-const saved = createMemoryStore<ReadonlySet<string>>(new Set());
+const NONE: ReadonlySet<string> = new Set();
+
+const saved = createPersistentStore<ReadonlySet<string>>({
+  key: 'bosque-vivo/saved-species/v1',
+  initial: NONE,
+  parse: (stored) => new Set(Array.isArray(stored) ? stored.filter((id): id is string => typeof id === 'string') : []),
+  serialize: (ids) => [...ids],
+});
 
 /** Agrega o quita una especie de las guardadas. */
 export function toggleSaved(speciesId: string) {
-  saved.set((current) => {
+  void saved.update((current) => {
     const next = new Set(current);
     if (!next.delete(speciesId)) next.add(speciesId);
     return next;
@@ -15,4 +21,6 @@ export function toggleSaved(speciesId: string) {
 }
 
 /** Ids de las especies guardadas; cambia de referencia solo cuando cambian. */
-export const useSaved = saved.useValue;
+export function useSaved(): ReadonlySet<string> {
+  return saved.useValue() ?? NONE;
+}

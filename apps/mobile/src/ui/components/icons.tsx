@@ -282,11 +282,11 @@ export function CheckIcon(props: IconProps) {
 }
 
 /** Modelo 3D: un cubo en perspectiva. */
-export function CubeIcon(props: IconProps) {
+export function ChatIcon(props: IconProps) {
   return (
     <Icon {...props}>
-      <Path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z" />
-      <Path d="M4 7.5l8 4.5 8-4.5M12 12v9" />
+      <Path d="M5.5 5h13A1.5 1.5 0 0120 6.5v8a1.5 1.5 0 01-1.5 1.5H11l-4.5 4v-4h-1A1.5 1.5 0 014 14.5v-8A1.5 1.5 0 015.5 5z" />
+      <Path d="M8.5 9h7M8.5 12h4.5" />
     </Icon>
   );
 }

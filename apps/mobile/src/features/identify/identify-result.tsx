@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { type ImageSourcePropType, Image, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { BackHandler, type ImageSourcePropType, Image, Linking, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import Animated, {
   cancelAnimation,
   Easing,
@@ -15,35 +15,47 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Circle, Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import type { IdentifyOutcome } from '@/domain/identification';
 import type { Species } from '@/domain/species';
 import type { WiloReply } from '@/domain/wilo';
 import { getReferencePhoto } from '@/features/catalog/reference-photos';
 import { Wilo } from '@/features/onboarding/wilo';
+import { addToGuide, removeFromGuide, useGuideEntry } from '@/features/guide/use-guide';
 import { useWiloChat } from '@/features/wilo/use-wilo-chat';
 import { wiloConsentStore } from '@/features/wilo/wilo-consent';
 import { WiloConsentSheet } from '@/features/wilo/wilo-consent-sheet';
 import { t } from '@/i18n/es-CL';
 import {
-  CameraIcon, easeOutExpo, IconButton, MicIcon, NAVIGATION_BAR_OVERLAP, radius, SendIcon, space, Tag, Text, TextButton,
+  Button, CameraIcon, CheckIcon, CloseIcon, easeOutExpo, IconButton, MicIcon, NAVIGATION_BAR_OVERLAP, radius, SendIcon, space, Tag, Text, TextButton,
   type, useKeyboardLift, useTheme,
 } from '@/ui';
 
-// Resultado tras la foto: la candidata de POST /identify (simulada por defecto, src/api/identify.ts),
-// presentada como sugerencia. La foto de referencia de la especie reemplaza al visor y Wilo conversa
-// sobre ella. Las preguntas (sugeridas, escritas o por voz)
-// van por POST /guide/query, simulado por defecto (src/api/wilo.ts); ver use-wilo-chat.ts.
+// Conversación con Wilo sobre una especie, con su foto de referencia de fondo. Se abre tras identificar
+// una foto (`outcome`: la candidata, siempre presentada como sugerencia) o desde la ficha de la especie.
+// Las respuestas vienen de `askWilo` (src/features/wilo/ask-wilo.ts); ver use-wilo-chat.ts.
 
 type Candidate = Extract<IdentifyOutcome, { kind: 'candidate' }>;
 
-export function IdentifyResult({ species, outcome, onBack }: { species: Species; outcome: Candidate; onBack: () => void }) {
+type Props = {
+  species: Species;
+  /** Resultado de la foto; sin él, la conversación se abrió desde la ficha. */
+  outcome?: Candidate;
+  /** Nombres de otras especies que la foto tampoco descarta. */
+  alternatives?: string[];
+  onBack: () => void;
+};
+
+export function IdentifyResult({ species, outcome, alternatives = [], onBack }: Props) {
   const { color } = useTheme();
   const insets = useSafeAreaInsets();
   const reducedMotion = useReducedMotion();
   const photo = getReferencePhoto(species.id);
-  const chat = useWiloChat(species);
+  const chat = useWiloChat(species, outcome
+    ? t.identify.greeting(species.commonName, species.morphology, alternatives)
+    : t.identify.greetingFromSheet(species.commonName));
+  const guideEntry = useGuideEntry(species.id);
   const consents = wiloConsentStore.useValue();
   const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
   // Con el teclado abierto, la tarjeta del chat sube hasta quedar sobre él; el micrófono queda tapado.
@@ -54,12 +66,23 @@ export function IdentifyResult({ species, outcome, onBack }: { species: Species;
     onShown: () => scroll.current?.scrollToEnd({ animated: !reducedMotion }),
   });
 
-  const { messages, typing, busy } = chat;
+  // Atrás del sistema vuelve a la cámara; desde la ficha ya lo hace la navegación.
+  const fromPhoto = outcome !== undefined;
+  useEffect(() => {
+    if (!fromPhoto) return;
+    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      onBack();
+      return true;
+    });
+    return () => subscription.remove();
+  }, [fromPhoto, onBack]);
+
+  const { messages, busy } = chat;
   const lastWilo = messages[messages.length - 1]?.from === 'wilo' && messages.length > 1;
   const canSend = !busy && !chat.closedReason && chat.draft.trim().length > 0;
-  const micLabel = chat.transcribing
-    ? t.identify.micTranscribing
-    : chat.mic.recording ? t.identify.micListening : chat.mic.error ?? chat.closedReason ?? t.identify.micIdle;
+  const micLabel = !chat.mic.available
+    ? t.identify.micMissing
+    : chat.mic.listening ? t.identify.micListening : chat.mic.error ?? chat.closedReason ?? t.identify.micIdle;
 
   return (
     <Animated.View style={[styles.screen, { backgroundColor: color.dark }, keyboardLift]}>
@@ -71,22 +94,30 @@ export function IdentifyResult({ species, outcome, onBack }: { species: Species;
         style={[styles.header, { paddingTop: insets.top + space.md }]}>
         <View style={styles.headerText}>
           {/* Siempre una sugerencia (docs/PUBLIC_DEMO.md): nunca «identificada», aunque la API la acepte. */}
-          <View style={[styles.foundPill, { backgroundColor: outcome.simulated ? color.provisional : color.lime }]}>
-            <Text variant="labelMedium" tone={outcome.simulated ? 'onProvisional' : 'onLime'}>
-              {outcome.simulated ? t.identify.foundSimulated : outcome.accepted ? t.identify.found : t.identify.foundCandidate}
-            </Text>
-          </View>
+          {outcome ? (
+            <View style={[styles.foundPill, { backgroundColor: outcome.simulated ? color.provisional : color.lime }]}>
+              <Text variant="labelMedium" tone={outcome.simulated ? 'onProvisional' : 'onLime'}>
+                {outcome.simulated ? t.identify.foundSimulated : outcome.accepted ? t.identify.found : t.identify.foundCandidate}
+              </Text>
+            </View>
+          ) : null}
           <Text variant="display" tone="onDark" accessibilityRole="header">{species.commonName}</Text>
           <Text variant="scientificLarge" tone="onDarkVariant">{species.scientificName}</Text>
-          <Text variant="labelSmall" tone="onDark">{t.identify.suggestionNote}</Text>
+          {outcome ? <Text variant="labelSmall" tone="onDark">{t.identify.suggestionNote}</Text> : null}
           {photo ? (
             <Text variant="labelSmall" tone="onDarkVariant" numberOfLines={1}>
               {t.identify.photoCredit(photo.author, photo.license)}
             </Text>
           ) : null}
+          {/* Sumar a la guía es decisión de la persona: una sugerencia nunca entra sola. */}
+          <Button size="compact" tone={guideEntry ? 'ghost' : undefined} style={styles.guideButton}
+            label={guideEntry ? t.identify.inGuide : t.identify.addToGuide}
+            accessibilityLabel={guideEntry ? t.identify.removeFromGuideA11y(species.commonName) : t.identify.addToGuideA11y(species.commonName)}
+            leading={guideEntry ? <CheckIcon color={color.lime} size={18} /> : undefined}
+            onPress={() => void (guideEntry ? removeFromGuide(species.id) : addToGuide(species.id))} />
         </View>
-        <IconButton look="dark" label={t.identify.backToCamera} onPress={onBack}>
-          <CameraIcon color={color.onDark} />
+        <IconButton look="dark" label={outcome ? t.identify.backToCamera : t.detail.back} onPress={onBack}>
+          {outcome ? <CameraIcon color={color.onDark} /> : <CloseIcon color={color.onDark} />}
         </IconButton>
       </Animated.View>
 
@@ -114,7 +145,7 @@ export function IdentifyResult({ species, outcome, onBack }: { species: Species;
               )}
             </Animated.View>
           ))}
-          {typing ? <TypingDots /> : null}
+          {busy ? <TypingDots /> : null}
         </ScrollView>
 
         {chat.showSuggestions ? (
@@ -122,7 +153,7 @@ export function IdentifyResult({ species, outcome, onBack }: { species: Species;
             {chat.questions.map((q) => {
               const disabled = busy || !!chat.closedReason;
               return (
-                <Pressable key={q.id} onPress={() => chat.askSuggestion(q.id)} disabled={disabled} accessibilityRole="button"
+                <Pressable key={q.id} onPress={() => chat.ask(q.label)} disabled={disabled} accessibilityRole="button"
                   accessibilityState={{ disabled }}
                   style={({ pressed }) => [styles.suggestion, {
                     backgroundColor: color.surface,
@@ -155,13 +186,14 @@ export function IdentifyResult({ species, outcome, onBack }: { species: Species;
       </Animated.View>
 
       <View ref={micArea} style={[styles.bottom, { paddingBottom: space.lg + NAVIGATION_BAR_OVERLAP }]}>
-        <MicButton listening={chat.mic.recording} processing={chat.transcribing}
-          disabled={(busy && !chat.mic.recording) || !chat.voiceOpen}
-          onPress={() => void chat.mic.toggle()} animate={!reducedMotion} />
+        {chat.mic.available ? (
+          <MicButton listening={chat.mic.listening} disabled={(busy && !chat.mic.listening) || !!chat.closedReason}
+            onPress={() => void chat.mic.toggle()} animate={!reducedMotion} />
+        ) : null}
         <Text variant="labelLarge" tone="onDark" accessibilityLiveRegion="polite" style={styles.micLabel}>{micLabel}</Text>
       </View>
 
-      <WiloConsentSheet visible={chat.consent.visible} need={chat.consent.need}
+      <WiloConsentSheet visible={chat.consent.visible} need="text"
         notice={chat.consent.notice} initial={consents} onAccept={chat.consent.accept} onDismiss={chat.consent.dismiss} />
     </Animated.View>
   );
@@ -214,7 +246,15 @@ function WiloLine({ text, reply, first, happy }: { text: string; reply?: WiloRep
         </View>
         <Text variant="bodyMedium">{text}</Text>
         {reply?.sources.length ? (
-          <Text variant="labelSmall" tone="onDemo">{t.identify.sources(reply.sources.length)}</Text>
+          <View style={styles.sources}>
+            <Text variant="labelSmall" tone="onDemo">{t.identify.sources(reply.sources.length)}</Text>
+            {reply.sources.map(({ title, url }) => (
+              <Text key={url ?? title} variant="labelSmall" tone="onDemo" style={url ? styles.link : undefined}
+                accessibilityRole={url ? 'link' : undefined} onPress={url ? () => Linking.openURL(url) : undefined}>
+                {title}
+              </Text>
+            ))}
+          </View>
         ) : null}
       </View>
     </View>
@@ -242,14 +282,12 @@ function Dot({ delay, tint }: { delay: number; tint: string }) {
 
 type MicButtonProps = {
   listening: boolean;
-  /** La grabación se está transcribiendo: anima la carga en vez del micrófono. */
-  processing: boolean;
   disabled: boolean;
   onPress: () => void;
   animate: boolean;
 };
 
-function MicButton({ listening, processing, disabled, onPress, animate }: MicButtonProps) {
+function MicButton({ listening, disabled, onPress, animate }: MicButtonProps) {
   const { color } = useTheme();
   const pulse = useSharedValue(0);
   useEffect(() => {
@@ -274,50 +312,23 @@ function MicButton({ listening, processing, disabled, onPress, animate }: MicBut
           <Animated.View style={[styles.ring, { borderColor: color.lime }, ringB]} pointerEvents="none" />
         </>
       ) : null}
-      {processing ? <SpinnerArc tint={color.lime} animate={animate} /> : null}
-      <Pressable onPress={onPress} disabled={disabled || processing} accessibilityRole="button"
-        accessibilityLabel={processing ? t.identify.micTranscribing : t.identify.micA11y(listening)}
-        accessibilityState={{ disabled: disabled || processing, selected: listening, busy: processing }}
+      <Pressable onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityLabel={t.identify.micA11y(listening)}
+        accessibilityState={{ disabled, selected: listening }}
         style={({ pressed }) => [styles.mic, {
-          backgroundColor: listening || processing ? color.onLime : color.lime,
-          borderColor: listening || processing ? color.lime : 'rgba(255,255,255,0.35)',
-          // Mientras procesa se ve activo, no apagado: está trabajando.
-          opacity: disabled && !processing ? 0.6 : 1,
+          backgroundColor: listening ? color.onLime : color.lime,
+          borderColor: listening ? color.lime : 'rgba(255,255,255,0.35)',
+          opacity: disabled ? 0.6 : 1,
           transform: [{ scale: pressed ? 0.92 : 1 }],
         }]}>
-        {processing
-          ? <SoundBars tint={color.lime} animate={animate} />
-          : <MicIcon color={listening ? color.lime : color.onLime} size={30} />}
+        {listening ? <SoundBars tint={color.lime} animate={animate} /> : <MicIcon color={color.onLime} size={30} />}
       </Pressable>
     </View>
   );
 }
 
-/** Arco que gira alrededor del botón mientras se transcribe. Quieto con movimiento reducido. */
-function SpinnerArc({ tint, animate }: { tint: string; animate: boolean }) {
-  const turn = useSharedValue(0);
-  useEffect(() => {
-    if (!animate) return;
-    turn.set(withRepeat(withTiming(1, { duration: 900, easing: Easing.linear }), -1));
-    return () => cancelAnimation(turn);
-  }, [animate, turn]);
-  const style = useAnimatedStyle(() => ({ transform: [{ rotate: `${turn.get() * 360}deg` }] }));
-  const r = (ARC - ARC_STROKE) / 2;
-  const length = 2 * Math.PI * r;
-  return (
-    <Animated.View style={[styles.arc, style]} pointerEvents="none" importantForAccessibility="no-hide-descendants">
-      <Svg width={ARC} height={ARC}>
-        <Circle cx={ARC / 2} cy={ARC / 2} r={r} stroke={tint} strokeOpacity={0.2} strokeWidth={ARC_STROKE} fill="none" />
-        <Circle cx={ARC / 2} cy={ARC / 2} r={r} stroke={tint} strokeWidth={ARC_STROKE} fill="none"
-          strokeLinecap="round" strokeDasharray={`${length * 0.28} ${length}`} />
-      </Svg>
-    </Animated.View>
-  );
-}
-
 const BAR_COUNT = 4;
 
-/** Barras de sonido que suben y bajan en secuencia, en lugar del micrófono, mientras se transcribe. */
+/** Barras de sonido que suben y bajan en secuencia, en lugar del micrófono, mientras escucha. */
 function SoundBars({ tint, animate }: { tint: string; animate: boolean }) {
   return (
     <View style={styles.bars} importantForAccessibility="no-hide-descendants">
@@ -341,9 +352,6 @@ function SoundBar({ delay, tint, animate }: { delay: number; tint: string; anima
 }
 
 const MIC = 72;
-/** Diámetro del arco de carga: un poco más grande que el botón. */
-const ARC = MIC + 14;
-const ARC_STROKE = 3;
 
 const styles = StyleSheet.create({
   screen: { flex: 1, overflow: 'hidden' },
@@ -364,6 +372,9 @@ const styles = StyleSheet.create({
   you: { alignSelf: 'flex-end', maxWidth: '82%', paddingHorizontal: space.md, paddingVertical: space.sm + 2, borderRadius: radius.lg, borderBottomRightRadius: space.xs },
   typing: { flexDirection: 'row', alignSelf: 'flex-start', marginLeft: 52, gap: 5, paddingHorizontal: space.md, paddingVertical: space.md, borderRadius: radius.lg },
   dot: { width: 7, height: 7, borderRadius: 4 },
+  guideButton: { alignSelf: 'flex-start', marginTop: space.xs },
+  sources: { gap: space.xs, marginTop: space.xs },
+  link: { textDecorationLine: 'underline' },
   wiloHead: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   error: { padding: space.md, borderRadius: radius.lg, gap: space.xs },
   composerWrap: { gap: space.xs },
@@ -376,7 +387,6 @@ const styles = StyleSheet.create({
   bottom: { alignItems: 'center', gap: space.sm, paddingTop: space.lg },
   micWrap: { width: MIC, height: MIC, alignItems: 'center', justifyContent: 'center' },
   ring: { position: 'absolute', width: MIC, height: MIC, borderRadius: MIC / 2, borderWidth: 2 },
-  arc: { position: 'absolute', width: ARC, height: ARC },
   bars: { flexDirection: 'row', alignItems: 'center', gap: 4, height: 28 },
   bar: { width: 4, height: 28, borderRadius: 2 },
   mic: { width: MIC, height: MIC, borderRadius: MIC / 2, borderWidth: 3, alignItems: 'center', justifyContent: 'center' },

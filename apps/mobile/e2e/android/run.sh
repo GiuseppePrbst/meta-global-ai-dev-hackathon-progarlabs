@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Recorre la beta en un Android emulado, con el APK de `release` en esta carpeta. Primero sin conexión,
+# que es como se usa en el bosque; después con conexión, para el fondo del mapa.
+set -euo pipefail
+
+mkdir -p results
+adb logcat -c
+adb logcat -v time '*:E' ReactNativeJS:V > results/logcat.txt &
+trap 'kill %1; adb shell dumpsys meminfo com.progarlabs.wiloquest > results/meminfo.txt || true' EXIT
+
+adb install app-release.apk
+adb shell mkdir -p /sdcard/Pictures
+adb push ../../assets/images/reference/eucryphia-cordifolia.jpg /sdcard/Pictures/ulmo.jpg
+adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Pictures/ulmo.jpg
+
+adb shell cmd connectivity airplane-mode enable
+maestro test --format junit --output results/offline.xml --test-output-dir results/offline offline.yaml
+adb shell cmd connectivity airplane-mode disable
+sleep 10
+maestro test --format junit --output results/online.xml --test-output-dir results/online online.yaml
