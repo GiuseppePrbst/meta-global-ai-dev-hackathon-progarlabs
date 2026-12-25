@@ -11,7 +11,7 @@ Versión 27-10-2026. Las pruebas verifican comportamiento del software, no exact
 | Unitarias | Jest (`jest-expo`) | Mapeo API → dominio, normalización de errores (texto y listas de Pydantic), reglas de estado (mock, abstención, provisional), borradores | CI |
 | Componentes | React Native Testing Library | Estados de carga/vacío/error, confirmaciones, etiquetas accesibles, banner de modo demostración | CI |
 | Imagen | Jest con fixture sintético que contiene EXIF y GPS | Que la recodificación elimina metadatos y respeta 10 MiB | CI si el módulo puede simularse; si no, prueba manual en dispositivo registrada |
-| Recorridos | Maestro | Descubrimiento, Catálogo sin red, Registro, Atlas 2D | Manual/local en Android físico; **no se ejecuta en CI** |
+| Recorridos | Maestro (`e2e/android/`) | En modo avión: identificar una foto, preguntar a Wilo, sumar a la guía, anotar un sendero y reabrir la app. Con conexión: fondo del mapa y una foto que no es un árbol | CI, en Android 14 emulado con el APK de `release` |
 | Spike 3D | Manual | Fluidez del terreno 3D en Android de gama media | Una vez, el 28-oct, con resultado registrado |
 
 Los servicios externos se simulan en la capa `api/` durante las pruebas; ninguna prueba llama a Meta ni a proveedores de teselas. Todo fixture es sintético y se rotula como tal; no se usan fotos de terceros ni coordenadas reales de individuos.

@@ -75,7 +75,7 @@ Meta's models, public datasets and open-source frameworks are pre-existing. ProG
 | --- | --- |
 | Real and deployed | Public API, Atlas, Wilo text and voice, identification, ledger and controls |
 | Implemented, not the path shown | Official web app; Facebook Login code, with no provider configured |
-| Mobile app | Prototype. Client code for the API, Wilo, identification and consent is merged (#56), but calls are simulated by default (`EXPO_PUBLIC_WILO_LIVE=false`, `EXPO_PUBLIC_IDENTIFY_LIVE=false`). No build has been verified against the public API |
+| Mobile app | Android beta. Works entirely on the phone: bundled atlas, Wilo answers quoted from the species sheets, offline identifier for eight trees that abstains when unsure, and a journal that persists. CI builds the APK and walks through it on an emulator ([details](apps/mobile/docs/README.md)). The online services remain available behind `EXPO_PUBLIC_*` flags |
 | Experimental | SAM 3.1 research; Wilo Lab test client |
 | Future work | Licensed trail geometry, specialist review, user validation |
 
@@ -178,7 +178,7 @@ El cliente de la demo es una app Expo / React Native pensada para Android, que t
 
 Wilo e Identificar llaman a la API pública solo con `EXPO_PUBLIC_WILO_LIVE=true` o `EXPO_PUBLIC_IDENTIFY_LIVE=true`. Sin esas variables, la app simula las respuestas en el teléfono y lo indica en pantalla.
 
-<sub>Capturas del build web en modo demostración (sin llamadas a Meta), 04-11-2026. La foto del Coigüe es una referencia CC0 de Wikimedia Commons, no tomada en Puyehue. El Diario y el Perfil todavía usan datos de demostración: aún no se alimentan desde Identificar. Arquitectura, privacidad y distribución del APK en [apps/mobile/docs](apps/mobile/docs/README.md).</sub>
+<sub>Capturas del build web en modo demostración (sin llamadas a Meta), 04-11-2026. La foto del Coigüe es una referencia CC0 de Wikimedia Commons, no tomada en Puyehue. Son anteriores a la beta de Android del 25-12-2026. Arquitectura, privacidad y distribución del APK en [apps/mobile/docs](apps/mobile/docs/README.md).</sub>
 
 ## Arquitectura
 
@@ -262,7 +262,7 @@ Con todo en marcha:
 | Health | [localhost:8000/health](http://localhost:8000/health) |
 | Parques | [localhost:8000/parks](http://localhost:8000/parks) |
 
-Para la app móvil, copia `apps/mobile/.env.example` a `apps/mobile/.env.local` y ejecuta `npm ci && npm run android` (o `npm run web`) dentro de `apps/mobile`. Sin `EXPO_PUBLIC_*_LIVE=true`, Wilo e Identificar se simulan en el teléfono.
+Para la app móvil, copia `apps/mobile/.env.example` a `apps/mobile/.env.local` y ejecuta `npm ci && npm run android` (o `npm run web`) dentro de `apps/mobile`. Sin configuración, todo funciona en el teléfono; Identificar necesita además generar el modelo ([distribución](apps/mobile/docs/DISTRIBUCION.md)).
 
 Para el stack completo con PostGIS, `docker compose up --build`. El modo Meta real, el ledger y los tokens de demo se configuran según [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 

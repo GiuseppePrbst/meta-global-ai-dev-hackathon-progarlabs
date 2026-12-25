@@ -1,41 +1,37 @@
 # Builds y distribución
 
-Versión 27-10-2026. Los comandos y la configuración de EAS se verifican contra la documentación oficial de Expo al crear el proyecto; los nombres de perfil son la propuesta.
+Versión 25-12-2026. La beta es un APK para Android que se instala directamente, sin Google Play.
 
-## Tipos de build
+## Cómo se genera
 
-| Build | Para qué | Cómo funciona |
-| --- | --- | --- |
-| **Dev build** (perfil `development`) | Desarrollo diario | APK/IPA que incluye los módulos nativos (cámara, ubicación, WebView) y carga el JavaScript desde Metro en el computador. Se reconstruye solo cuando cambian dependencias nativas o `app.config.ts`. |
-| **Preview** (perfil `preview`, distribución interna) | Demo y pruebas en dispositivo | APK Android firmado y autocontenido (JS incluido), compilado por EAS en la nube o con `eas build --local`. Se instala desde un enlace o QR, sin Play Store ni revisión. |
-| Producción / tiendas | Fuera de alcance | No se publica en Google Play ni App Store durante la hackatón. |
+El flujo [Mobile Android](../../../.github/workflows/mobile-android.yml) corre en cada PR que toca la app:
 
-Expo Go no se usa: la app depende de módulos nativos que Expo Go no incluye.
+1. **checks:** lint, tipos, pruebas y copia del atlas al día.
+2. **model:** arma el modelo del identificador. Los pesos no están en Git: descarga la red base en una revisión fija y le agrega la capa versionada `head.npz`.
+3. **apk:** `expo prebuild` y `gradlew assembleRelease`, para `arm64-v8a`, `armeabi-v7a` y `x86_64`.
+4. **emulator:** instala ese APK en un Android 14 emulado y hace los recorridos de `e2e/android/`, primero en modo avión. Deja capturas en el artefacto `emulator-results`.
 
-## Qué implica distribuir un APK *preview*
+El APK de CI va firmado con la clave pública de depuración: sirve para probar, no para entregar. Para la entrega se quita `x86_64` (solo lo usa el emulador), se alinea con `zipalign` y se firma con la clave de ProGarLabs:
 
-- **Cuenta Expo**: EAS requiere una cuenta; el plan gratuito tiene cola y cuota limitadas. Generar el APK de la demo con margen (antes del 3-nov) o compilar localmente.
-- **Firma**: EAS gestiona el keystore de Android. Si se pierde, no se puede instalar una versión nueva encima de la anterior; hay que desinstalar.
-- **Variables fijadas en el build**: `EXPO_PUBLIC_API_URL` queda dentro del binario. Cambiar de API requiere un build nuevo. Toda variable `EXPO_PUBLIC_*` es pública: nunca contiene claves.
-- **Sin OTA en la demo**: no se usan actualizaciones remotas, para que el video corresponda exactamente al binario verificado.
-- **El binario es inspeccionable**: cualquiera que reciba el APK puede extraer su JS y su configuración. Compartirlo equivale a publicarlo.
-- **Red**: el dispositivo debe alcanzar la API por una URL pública con HTTPS (BV-09) o por la LAN en desarrollo. `localhost` apunta al propio teléfono. Android bloquea HTTP sin cifrar por defecto en builds de release; en desarrollo se permite solo para la IP de la LAN.
-- **Instalación**: el teléfono debe permitir instalar apps de origen desconocido para el navegador o gestor de archivos usado.
+```bash
+zip -d app-release.apk 'lib/x86_64/*' 'META-INF/*'
+zipalign -P 16 4 app-release.apk alineado.apk
+apksigner sign --ks CLAVE.jks --out wiloquest.apk alineado.apk
+```
 
-## iOS
+La clave **nunca** entra al repositorio. Si se pierde, no se puede instalar una versión nueva encima de la anterior. Antes de cada entrega se aumenta `android.versionCode` en `app.json`.
 
-Instalar en un iPhone físico requiere una cuenta Apple Developer pagada. Durante la hackatón iOS se prueba en simulador con un build de desarrollo; no hay TestFlight.
+## Qué implica distribuirla
 
-## Perfiles propuestos (`eas.json`)
+- **El APK es inspeccionable:** quien lo recibe puede extraer su código, el atlas y el modelo. Compartirlo equivale a publicarlo.
+- **Titularidad:** el repositorio no tiene licencia definida y hay más de un autor. Acordarlo antes de entregarla fuera del equipo.
+- **Instalación:** Android pide permitir apps de origen desconocido al navegador o gestor de archivos usado.
+- **Sin actualizaciones automáticas:** cada versión se instala encima de la anterior y conserva los datos. Desinstalar los borra.
 
-| Perfil | `developmentClient` | Distribución | API |
-| --- | --- | --- | --- |
-| `development` | sí | interna | IP de la LAN del computador con la API |
-| `preview` | no | interna, APK | URL HTTPS de la API desplegada (BV-09) |
+## Desarrollo
 
-## Checklist del APK de la demo
+`npm ci && npm run android` compila e instala una versión de desarrollo; exige el SDK de Android. Para que Identificar funcione hay que generar antes el modelo con `modules/tree-classifier/training/build_model.py`. Expo Go no sirve: la app usa módulos nativos propios.
 
-1. API desplegada con HTTPS y `ai_provider` esperado en `/health`.
-2. Build `preview` desde un commit etiquetado; registrar commit y fecha del build.
-3. Smoke en Android físico: Catálogo, Descubrimiento completo, Registro, Atlas 2D y 3D si aplica.
-4. Revisar que no aparezcan claves, coordenadas privadas ni datos Hepta en pantalla ni en la configuración.
+## iOS y Google Play
+
+Fuera de alcance de la beta. En iOS falta compilar el identificador e inscribirse en Apple Developer.

@@ -1,43 +1,30 @@
 # Privacidad y consentimiento
 
-Versión 27-10-2026. Aplica [DATA_GOVERNANCE.md](../../../docs/DATA_GOVERNANCE.md) y [SECURITY.md](../../../docs/SECURITY.md) a la app móvil. La app está dirigida solo a personas adultas.
+Versión 25-12-2026. Aplica [DATA_GOVERNANCE.md](../../../docs/DATA_GOVERNANCE.md) y [SECURITY.md](../../../docs/SECURITY.md) a la beta de Android. El mismo contenido, resumido, está en la app: Perfil → Ajustes.
 
-## Consentimiento
+## Qué pasa con cada dato
 
-| Confirmación | Cuándo | Persistencia | Efecto |
-| --- | --- | --- | --- |
-| Confirmación de mayoría de edad | Una vez, antes de la primera identificación | Preferencia local, revocable en Ajustes | Sin ella, Identificar queda bloqueado; Catálogo y Atlas siguen disponibles. |
-| Confirmación de derechos | Para cada fotografía, también las de galería | No se guarda; viaja con la petición (`rights_confirmed`) | Sin ella no se envía la imagen. |
+| Dato | Dónde queda | Sale del teléfono |
+| --- | --- | --- |
+| Fotografía | Se analiza en el teléfono y se borra del caché al terminar. El original de la galería no se toca. | No |
+| Preguntas a Wilo | En memoria, hasta cerrar la conversación | No |
+| Voz | La app no graba audio: usa el dictado del teléfono | Depende del teléfono: si no tiene español sin conexión, su servicio de voz (por ejemplo, Google) puede procesar el audio en internet |
+| Guía, senderos, guardadas y perfil | Almacenamiento privado de la app, sin cifrado propio | No. `allowBackup` está desactivado, así que Android tampoco los respalda |
+| Mapa de fondo | Caché del WebView | EOX u OpenStreetMap reciben la dirección IP y el área visible |
+| Ubicación | No se pide ni se usa | No |
 
-El consentimiento no se infiere de que la persona haya elegido o capturado una foto.
+Sin cuentas, analítica ni informes de fallos de terceros.
 
-## Fotografías
+## Permisos de Android
 
-1. Se capturan con la cámara o se eligen de la galería; en Android se usa el selector del sistema para no pedir acceso a toda la galería.
-2. Antes de salir del dispositivo se redimensionan y se **recodifican a JPEG**, lo que elimina EXIF y GPS. Una prueba automatizada verifica que el archivo resultante no contiene metadatos EXIF ni GPS; mientras esa prueba no exista, la eliminación se considera **no verificada**.
-3. El archivo resultante debe pesar menos de 10 MiB.
-4. La foto **nunca** se adjunta a una observación ni se guarda en el servidor. El borrador puede conservar una miniatura solo en el dispositivo; se borra junto con el borrador.
+- **Cámara:** al usar Identificar. Sin ella se puede elegir una foto con el selector del sistema, que no da acceso al resto de la galería.
+- **Micrófono:** solo al tocar el botón de voz de Wilo.
+- **Internet:** para el fondo del mapa y los enlaces a las fuentes.
 
-## Ubicación
+## Si se enciende el servicio en línea
 
-- Se pide permiso de ubicación **solo en primer plano** y solo cuando la persona activa el interruptor de ubicación de una observación (apagado por defecto). Sin ubicación en segundo plano.
-- Las coordenadas no se registran en logs ni se envían fuera de `POST /observations`.
-- Aprender botánica o identificar nunca exige GPS.
-- **Bloqueo**: el Atlas muestra observaciones de todas las personas. La generalización de ubicaciones sensibles se decide en el backend (BV-09) antes de exponer la API; el cliente no la decide.
+Con `EXPO_PUBLIC_WILO_LIVE` o `EXPO_PUBLIC_IDENTIFY_LIVE`, la pregunta o la foto se envían a un modelo externo. Antes del primer envío la app pide las confirmaciones que exige la API: mayoría de edad, procesamiento externo y, para fotos, derechos sobre la imagen. Los textos cambian solos y ninguna clave vive en la app. La recodificación sin EXIF antes de enviar **no está verificada**: hacerlo antes de encender ese modo.
 
-## Datos en el dispositivo
+## Ubicaciones sensibles
 
-- Borradores (notas, miniatura, especie elegida, ubicación si se activó) e IDs de observaciones enviadas, en SQLite local sin cifrado propio; la protección depende del bloqueo del dispositivo. Las notas pueden contener información sensible: la app lo advierte en el campo.
-- La persona puede borrar cada borrador y limpiar todos los datos locales desde Ajustes.
-- Borrar datos locales no borra observaciones ya enviadas: la API todavía no ofrece borrado (pendiente de retención/borrado en BV-09).
-
-## Terceros y logs
-
-- Sin analítica ni crash reporting de terceros en el MVP.
-- Logs solo en desarrollo: código de error, duración y ruta. Nunca imágenes, EXIF, coordenadas, notas, cuerpos de respuesta ni cabeceras.
-- Ninguna clave de Meta o de proveedor privado vive en la app; `EXPO_PUBLIC_*` es público y queda dentro del binario.
-- Los proveedores de teselas reciben la IP y el área visible del mapa; se indica en «Acerca de» junto con su atribución.
-
-## Pendiente antes de un despliegue público
-
-Autenticación, autorización por observación, retención y borrado, generalización de ubicaciones sensibles, límites de petición y revisión de términos de los proveedores de mapas. Hasta entonces la API no debe exponerse sin protección, aunque la app esté lista.
+Para las especies cuya ubicación precisa conviene proteger, Wilo entrega solo la distribución general y lo dice.

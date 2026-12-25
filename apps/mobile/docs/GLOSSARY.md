@@ -72,11 +72,6 @@ Altura estimada de la vegetación sobre el suelo, en metros, derivada de CHMv2. 
 _Evitar_: Altura de árboles, altura medida, crecimiento
 _En código_: `CanopyHeight`
 
-**Sendero de demostración**:
-Trazado sintético que la app dibuja para mostrar cómo se vería un recorrido. No es un sendero real ni sirve para orientarse; se rotula como demostración donde aparece.
-_Evitar_: Ruta oficial, sendero del parque
-_En código_: `DemoTrail`
-
 ## Consentimiento
 
 **Confirmación de mayoría de edad**:

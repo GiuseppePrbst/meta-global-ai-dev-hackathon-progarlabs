@@ -1,17 +1,21 @@
 """The tree classifier: an open image backbone plus a small linear head trained on licensed photos.
 
-Shared by train.py (features) and build_model.py (export), so the phone runs what was measured.
+Shared by train.py and build_model.py, so the phone runs exactly what was measured.
 """
 
+import tempfile
 from pathlib import Path
 
 import numpy as np
 import open_clip
 import torch
+from huggingface_hub import hf_hub_download
+from onnxruntime.quantization import QuantType, quantize_dynamic
 
 HERE = Path(__file__).parent
 MODULE = HERE.parent
 HEAD = HERE / "head.npz"
+CONFIG = MODULE / "model.json"
 ONNX = MODULE / "android/src/main/assets/tree-classifier.onnx"
 
 # BioCLIP (Stevens et al., 2024), MIT licence.
@@ -28,11 +32,8 @@ class Features(torch.nn.Module):
 
     def __init__(self) -> None:
         super().__init__()
-        from huggingface_hub import hf_hub_download
-
         weights = hf_hub_download(BACKBONE, "open_clip_pytorch_model.bin", revision=REVISION)
-        model = open_clip.create_model("ViT-B-16", pretrained=weights)
-        self.visual = model.visual.eval()
+        self.visual = open_clip.create_model("ViT-B-16", pretrained=weights).visual
 
     def forward(self, image: torch.Tensor) -> torch.Tensor:
         return torch.nn.functional.normalize(self.visual(image), dim=-1)
@@ -42,13 +43,14 @@ class Classifier(torch.nn.Module):
     """Features to one log-score per app label. The head tells apart every training species; the ones
     that are not in the app are then added up into a single `other`."""
 
-    def __init__(self, features: Features, weight: np.ndarray, bias: np.ndarray, groups: np.ndarray) -> None:
+    def __init__(self) -> None:
         super().__init__()
-        self.features = features
-        self.head = torch.nn.Linear(weight.shape[1], weight.shape[0])
-        self.head.weight.data = torch.from_numpy(weight).float()
-        self.head.bias.data = torch.from_numpy(bias).float()
-        members = np.eye(groups.max() + 1, dtype=np.float32)[groups]
+        head = np.load(HEAD)
+        self.features = Features()
+        self.head = torch.nn.Linear(head["weight"].shape[1], head["weight"].shape[0])
+        self.head.weight.data = torch.from_numpy(head["weight"])
+        self.head.bias.data = torch.from_numpy(head["bias"])
+        members = np.eye(head["groups"].max() + 1, dtype=np.float32)[head["groups"]]
         self.register_buffer("members", torch.from_numpy(members))
 
     def forward(self, image: torch.Tensor) -> torch.Tensor:
@@ -56,6 +58,15 @@ class Classifier(torch.nn.Module):
         return (scores @ self.members).clamp_min(1e-9).log()
 
 
-def load_classifier() -> Classifier:
-    head = np.load(HEAD)
-    return Classifier(Features(), head["weight"], head["bias"], head["groups"]).eval()
+def export_int8(model: torch.nn.Module, target: Path) -> None:
+    """8-bit ONNX. Only the backbone's matrix products are quantised: 8-bit convolutions are slower on
+    phones and there is a single one, and the head is tiny."""
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory() as folder:
+        full = Path(folder) / "full.onnx"
+        torch.onnx.export(
+            model.eval(), (torch.zeros(1, 3, SIZE, SIZE),), full,
+            input_names=["image"], output_names=["output"], opset_version=17, dynamo=False,
+        )
+        quantize_dynamic(full, target, op_types_to_quantize=["MatMul"], per_channel=True, weight_type=QuantType.QInt8,
+                         nodes_to_exclude=["/MatMul"])
