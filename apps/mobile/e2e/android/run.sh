@@ -20,4 +20,11 @@ adb shell cmd connectivity airplane-mode enable
 maestro test --format junit --output results/offline.xml --test-output-dir results/offline offline.yaml
 adb shell cmd connectivity airplane-mode disable
 sleep 10
-maestro test --format junit --output results/online.xml --test-output-dir results/online online.yaml
+online() { maestro test --format junit --output results/online.xml --test-output-dir results/online online.yaml; }
+# Al recuperar la red, el emulador actualiza los servicios de Google y Android cierra las apps que usan su
+# proveedor de fuentes. Solo en ese caso se repite el recorrido; cualquier otro cierre es un fallo.
+online || {
+  adb logcat -d | grep -q 'Killing .*com.progarlabs.wiloquest.*depends on provider com.google.android.gms' || exit 1
+  echo 'Los servicios de Google cerraron la app al actualizarse: se repite el recorrido.'
+  online
+}
