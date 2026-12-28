@@ -14,7 +14,7 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { GREET_LAYERS, WiloGreetRig } from '@/features/onboarding/wilo-greet-rig';
-import { easeOutExpo, useTheme } from '@/ui';
+import { easeOutExpo } from '@/ui';
 
 // Wilo, el huillín guía. Cada pose es un recorte del arte original (ver assets/images/wilo/ATTRIBUTION.md)
 // con su propia animación en reposo; al tocarlo da un salto. El saludo va articulado por partes
@@ -90,7 +90,6 @@ export function Wilo({ pose, width, height, accessibilityLabel }: WiloProps) {
 type IdlePoseProps = { pose: WiloPose; width: number; height: number; animate: boolean; pokes: number };
 
 function IdlePose({ pose, width, height, animate, pokes }: IdlePoseProps) {
-  const { color } = useTheme();
   const { source, aspect, idleMs } = POSES[pose];
   // Las poses anchas (nadando, olfateando) se ven chicas si se ajustan a la caja completa: ocupan el ancho.
   const w = Math.min(width, height * aspect);
@@ -118,16 +117,9 @@ function IdlePose({ pose, width, height, animate, pokes }: IdlePoseProps) {
   });
 
   const rigged = pose === 'greet' && animate;
-  const shadowStyle = useAnimatedStyle(() => {
-    if (pose === 'swim') return { opacity: 0 };
-    // Con el rig los pies no se despegan del suelo: la sombra queda fija.
-    if (rigged) return { opacity: 0.4, transform: [{ scaleX: 1 }] };
-    return { opacity: 0.5 - 0.2 * t.get(), transform: [{ scaleX: 1 - 0.18 * t.get() }] };
-  });
 
   return (
     <View style={{ width: w, height: h }}>
-      <Animated.View style={[styles.shadow, { width: w * 0.62, left: w * 0.19, backgroundColor: color.demo }, shadowStyle]} />
       <Animated.View style={[styles.fill, { transformOrigin: '50% 100%' }, bodyStyle]}>
         {rigged
           ? <WiloGreetRig width={w} height={h} pokes={pokes} />
@@ -140,7 +132,6 @@ function IdlePose({ pose, width, height, animate, pokes }: IdlePoseProps) {
 const styles = StyleSheet.create({
   center: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, alignItems: 'center', justifyContent: 'center' },
   fill: { width: '100%', height: '100%' },
-  shadow: { position: 'absolute', bottom: -6, height: 14, borderRadius: 999 },
 });
 
 // Entradas suaves: aparece casi en su tamaño, sin rebote marcado.

@@ -41,7 +41,7 @@ export default function RootLayout() {
     <QueryClientProvider client={queryClient}>
       <GestureHandlerRootView style={{ flex: 1, backgroundColor: color.background }}>
         <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
-        <SystemNavigationBar on="dark" />
+        <SystemNavigationBar />
         {/* Bajo la presentación la app ya carga, pero queda fuera del lector de pantalla hasta cerrarla. */}
         <View style={{ flex: 1 }} importantForAccessibility={onboardingSeen && splashDone ? 'auto' : 'no-hide-descendants'}>
           <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.background } }} />

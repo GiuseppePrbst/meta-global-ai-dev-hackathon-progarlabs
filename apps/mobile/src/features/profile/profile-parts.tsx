@@ -21,7 +21,7 @@ import type { AvatarTone, ProfileTag } from '@/features/profile/profile';
 import { formatDecimal, formatShortDate, t } from '@/i18n/es-CL';
 import {
   BackIcon, ChevronIcon, type ColorToken, CoverImage, easeOutExpo, elevation, FootprintsIcon, IconButton, type IconComponent,
-  LeafIcon, MushroomIcon, ProgressBar, radius, space, StarIcon, SystemNavigationBar, Text, useTheme,
+  LeafIcon, MushroomIcon, ProgressBar, radius, space, StarIcon, Text, useTheme,
 } from '@/ui';
 
 // Piezas de la pestaña Perfil y de su historial. Todo lo que muestran sale del perfil local y del
@@ -331,7 +331,6 @@ export function BackHeader({ title }: { title: string }) {
       <IconButton label={t.profile.back} onPress={back} look="muted">
         <BackIcon color={color.onSurface} size={22} />
       </IconButton>
-      <SystemNavigationBar on="surface" />
       <Text variant="titleLarge" accessibilityRole="header" numberOfLines={1} style={styles.grow}>{title}</Text>
     </View>
   );

@@ -2,7 +2,7 @@
   "expo": {
     "name": "WiloQuest",
     "slug": "bosque-vivo",
-    "version": "1.0.1",
+    "version": "1.0.2",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "bosquevivo",
@@ -12,7 +12,7 @@
     },
     "android": {
       "package": "com.progarlabs.wiloquest",
-      "versionCode": 2,
+      "versionCode": 3,
       "allowBackup": false,
       "blockedPermissions": [
         "android.permission.READ_EXTERNAL_STORAGE",

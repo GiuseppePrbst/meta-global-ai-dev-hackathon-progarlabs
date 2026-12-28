@@ -11,7 +11,7 @@ import { Avatar, BackHeader, tagIcons } from '@/features/profile/profile-parts';
 import { saveProfile, useProfile } from '@/features/profile/profile-store';
 import { saveColorScheme } from '@/features/settings/color-scheme';
 import { t } from '@/i18n/es-CL';
-import { Button, CheckIcon, DataRows, FilterChip, LoadingState, radius, space, Text, TextButton, type, useTheme } from '@/ui';
+import { Button, CheckIcon, DataRows, FilterChip, LoadingState, radius, space, SystemNavigationBackdrop, Text, TextButton, type, useTheme } from '@/ui';
 
 type SaveState = 'idle' | 'saved' | 'memoryOnly';
 
@@ -51,6 +51,7 @@ export default function ProfileSettingsScreen() {
       ) : (
         <LoadingState label={t.profile.loading} />
       )}
+      <SystemNavigationBackdrop />
     </View>
   );
 }

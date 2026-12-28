@@ -82,7 +82,10 @@ function ProfileScreen() {
             style={[styles.gear, { top: insets.top + space.sm }]}>
             <SettingsIcon color={color.onDark} size={22} />
           </IconButton>
-          <Text variant="labelSmall" tone="onDark" style={styles.credit} importantForAccessibility="no">{t.profile.coverCredit}</Text>
+          <View style={styles.creditSlot} pointerEvents="none">
+            <Text variant="labelSmall" tone="onDark" style={[styles.credit, { backgroundColor: color.darkScrim }]}
+              importantForAccessibility="no">{t.profile.coverCredit}</Text>
+          </View>
           <CoverCurve height={CURVE} />
         </View>
 
@@ -132,7 +135,8 @@ const styles = StyleSheet.create({
   veil: { position: 'absolute', top: 0, left: 0, right: 0 },
   gear: { position: 'absolute', right: space.lg },
   // Sobre la ola, a la derecha del avatar, donde la curva deja más foto.
-  credit: { position: 'absolute', left: space.lg + AVATAR + space.sm, right: space.md, textAlign: 'right', bottom: CURVE - 6, opacity: 0.9 },
+  creditSlot: { position: 'absolute', left: space.lg + AVATAR + space.sm, right: space.md, bottom: CURVE - 6, alignItems: 'flex-end' },
+  credit: { paddingHorizontal: space.sm, paddingVertical: 2, borderRadius: space.xs, overflow: 'hidden' },
   padded: { paddingHorizontal: space.lg },
   avatarWrap: { marginTop: -AVATAR * 0.62 - space.lg, marginBottom: space.sm },
   bio: { marginTop: space.sm },

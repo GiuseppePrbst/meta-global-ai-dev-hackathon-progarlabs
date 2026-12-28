@@ -7,7 +7,7 @@ import { buildActivity } from '@/features/profile/activity';
 import { countDiscoveries, levelFor } from '@/features/profile/levels';
 import { ActivityList, BackHeader, LevelCard, useProfileInputs } from '@/features/profile/profile-parts';
 import { t } from '@/i18n/es-CL';
-import { EmptyState, LoadingState, space, StatusBanner, Text, TrailIcon, useTheme } from '@/ui';
+import { EmptyState, LoadingState, space, StatusBanner, SystemNavigationBackdrop, Text, TrailIcon, useTheme } from '@/ui';
 
 /** Historial completo del perfil, con el nivel arriba. */
 export default function ProfileActivityScreen() {
@@ -35,6 +35,7 @@ export default function ProfileActivityScreen() {
       ) : (
         <LoadingState label={t.profile.loading} />
       )}
+      <SystemNavigationBackdrop />
     </View>
   );
 }

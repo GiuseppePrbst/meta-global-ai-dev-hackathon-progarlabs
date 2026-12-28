@@ -5,7 +5,7 @@ import { StyleSheet, View } from 'react-native';
 import { useSpecies } from '@/features/catalog/use-species';
 import { IdentifyResult } from '@/features/identify/identify-result';
 import { t } from '@/i18n/es-CL';
-import { EmptyState, InfoIcon, LoadingState, SystemNavigationBar, useTheme } from '@/ui';
+import { EmptyState, InfoIcon, LoadingState, useTheme } from '@/ui';
 
 /** Conversación con Wilo sobre una especie, abierta desde su ficha. */
 export default function AskWiloScreen() {
@@ -17,7 +17,6 @@ export default function AskWiloScreen() {
     return (
       <>
         <StatusBar style="light" />
-        <SystemNavigationBar on="dark" />
         <IdentifyResult species={species} onBack={back} />
       </>
     );

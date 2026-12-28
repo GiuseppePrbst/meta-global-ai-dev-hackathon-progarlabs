@@ -118,7 +118,7 @@ export function TrailOption({ name, photo, meta, metaA11y, note, walked, onPress
       </View>
       <View style={styles.cardText}>
         <Text variant="titleSmall" tone="onDark" numberOfLines={1}>{name}</Text>
-        <Text variant="titleSmall" tone="lime" numberOfLines={1}>{meta}</Text>
+        <Text variant="titleSmall" tone="lime" numberOfLines={2}>{meta}</Text>
         {note ? <Text variant="labelSmall" tone="onDarkVariant" numberOfLines={2}>{note}</Text> : null}
         {walked ? <Text variant="labelSmall" tone="onDark">{t.trail.walked(walked)}</Text> : null}
       </View>
