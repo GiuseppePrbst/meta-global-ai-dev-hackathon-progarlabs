@@ -21,7 +21,7 @@ import type { AvatarTone, ProfileTag } from '@/features/profile/profile';
 import { formatDecimal, formatShortDate, t } from '@/i18n/es-CL';
 import {
   BackIcon, ChevronIcon, type ColorToken, CoverImage, easeOutExpo, elevation, FootprintsIcon, IconButton, type IconComponent,
-  LeafIcon, MushroomIcon, ProgressBar, radius, space, StarIcon, Text, useTheme,
+  LeafIcon, MushroomIcon, ProgressBar, radius, space, StarIcon, SystemNavigationBar, Text, useTheme,
 } from '@/ui';
 
 // Piezas de la pestaña Perfil y de su historial. Todo lo que muestran sale del perfil local y del
@@ -228,13 +228,13 @@ export function UpcomingLevels({ level }: { level: LevelProgress }) {
   return (
     <View style={[styles.upcoming, { backgroundColor: color.surface, borderColor: color.outlineVariant }]}>
       <Text variant="labelMedium" tone="onSurfaceVariant">{t.profile.nextLevelTitle}</Text>
-      <View style={styles.upcomingRow}>
+      <View>
         {level.upcoming.map((next, i) => (
           <View key={next.id}
-            style={[styles.upcomingItem, i > 0 && { borderLeftWidth: StyleSheet.hairlineWidth, borderColor: color.outlineVariant, paddingLeft: space.md }]}
+            style={[styles.upcomingItem, i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderColor: color.outlineVariant }]}
             accessible accessibilityLabel={`${t.profile.levels[next.id]}, ${t.profile.nextLevelGoal(next.min)}`}>
             <LevelMedal id={next.id} size={48} />
-            <View>
+            <View style={styles.grow}>
               <Text variant="titleSmall">{t.profile.levels[next.id]}</Text>
               <Text variant="bodySmall" tone="onSurfaceVariant">{t.profile.nextLevelGoal(next.min)}</Text>
             </View>
@@ -331,6 +331,7 @@ export function BackHeader({ title }: { title: string }) {
       <IconButton label={t.profile.back} onPress={back} look="muted">
         <BackIcon color={color.onSurface} size={22} />
       </IconButton>
+      <SystemNavigationBar on="surface" />
       <Text variant="titleLarge" accessibilityRole="header" numberOfLines={1} style={styles.grow}>{title}</Text>
     </View>
   );
@@ -360,8 +361,8 @@ const styles = StyleSheet.create({
   levelBar: { marginTop: space.sm, marginBottom: space.xs },
   chevron: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
   upcoming: { gap: space.sm, padding: space.md, borderRadius: radius.lg, borderWidth: 1 },
-  upcomingRow: { flexDirection: 'row', gap: space.md },
-  upcomingItem: { flex: 1, gap: space.xs },
+  // En filas: en columnas, «descubrimientos» no cabe en un teléfono angosto.
+  upcomingItem: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.sm },
   list: { borderRadius: radius.lg, borderWidth: 1, paddingHorizontal: space.md },
   row: { flexDirection: 'row', alignItems: 'flex-start', gap: space.md, paddingVertical: space.md },
   thumb: { width: 56, height: 56, borderRadius: radius.md, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },

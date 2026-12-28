@@ -97,6 +97,9 @@ const SATELLITE_TILE_SIZE = 128;
 // Veladura verde sobre cada mapa base: fuerte sobre OSM, apenas un tono sobre la imagen satelital.
 const tintOpacity: Record<Basemap, number> = { osm: 0.3, satellite: 0.12 };
 
+/** Aire bajo el encuadre: la atribución del mapa flota sobre la tarjeta y no debe tapar el parque. */
+const ATTRIBUTION_CLEARANCE = 52;
+
 const visibility = (on: boolean) => (on ? 'visible' : 'none');
 
 // Ambos mapas base viven en el estilo y el interruptor solo cambia su visibilidad; una capa oculta no
@@ -158,7 +161,7 @@ export default function AtlasMap({
   const padding = (bottom = insets.bottom) => {
     const height = container.current?.clientHeight ?? 800;
     const top = insets.top + 24;
-    return { top, bottom: Math.max(24, Math.min(bottom + 24, height - top - 140)), left: 32, right: 32 };
+    return { top, bottom: Math.max(24, Math.min(bottom + ATTRIBUTION_CLEARANCE, height - top - 140)), left: 32, right: 32 };
   };
 
   const openPark = () => currentParks.current.find((park) => park.id === currentParkId.current) ?? currentParks.current[0];

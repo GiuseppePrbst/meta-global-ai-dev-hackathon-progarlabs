@@ -14,3 +14,5 @@ Recortes de una sola hoja de arte de personaje (cuatro poses) aportada por el eq
 Pendiente: registrar el origen y la licencia del arte original (autoría o herramienta de generación) antes de publicar la app. No es material de Hepta ni un dato del proyecto.
 
 **Wilo articulado** (04-11-2026): `greet/` contiene `wilo-greet.png` separado en capas del mismo lienzo (720 × 688) para animarlo por partes en la presentación (`src/features/onboarding/wilo-greet-rig.tsx`): `tail`, `body`, `head`, `ear`, `nose` y `marks`. Se generan con `node scripts/slice-wilo-greet.cjs assets/images/wilo/wilo-greet.png assets/images/wilo/greet` (desde `apps/mobile`); las capas se solapan en las articulaciones para que no aparezcan huecos al girar y, recompuestas, reproducen el original sin huecos. Son recortes: el trazo no se editó. Los párpados del parpadeo se dibujan en código con colores muestreados del pelaje.
+
+**Limpieza** (28-12-2026): se borraron de `wilo-happy.png` y `wilo-greet.png` cuatro restos sueltos del recorte original (menos de 70 píxeles cada uno), ajenos al personaje, y se regeneró `greet/`.

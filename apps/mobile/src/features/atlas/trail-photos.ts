@@ -1,9 +1,11 @@
 import type { ImageSourcePropType } from 'react-native';
 
+import { getParkPhotos, type ParkPhoto } from '@/features/atlas/park-content';
+
 // Foto de portada de cada sendero, siempre la misma para el mismo sendero. Ninguna muestra el sendero:
 // son fotos de referencia con licencia de Wikimedia Commons (ver assets/images/reference/ATTRIBUTION.md).
-// La primera fue tomada en el PN Puyehue; las demás son fotos de especies del catálogo, reutilizadas
-// como portada, y no prueban presencia de la especie en el sendero.
+// Las del parque fueron tomadas en el PN Puyehue; las demás son fotos de especies del catálogo,
+// reutilizadas como portada, y no prueban presencia de la especie en el sendero.
 
 export type TrailPhoto = {
   source: ImageSourcePropType;
@@ -14,13 +16,15 @@ export type TrailPhoto = {
   url: string;
 };
 
+const fromPark = ({ source, caption, author, license, url }: ParkPhoto): TrailPhoto => ({
+  source,
+  a11y: `Foto de referencia, Parque Nacional Puyehue: ${caption}. No muestra el sendero.`,
+  credit: `${caption}, PN Puyehue. ${author}, ${license}, Wikimedia Commons. Referencia del entorno, no del sendero`,
+  url,
+});
+
 const trailPhotos: TrailPhoto[] = [
-  {
-    source: require('../../../assets/images/reference/puyehue-rio-chanleufu.jpg'),
-    a11y: 'Foto de referencia del río Chanleufu, en el Parque Nacional Puyehue. No muestra el sendero.',
-    credit: 'Río Chanleufu, PN Puyehue. Ramirezh2019, CC BY-SA 4.0, Wikimedia Commons. Referencia del entorno, no del sendero',
-    url: 'https://commons.wikimedia.org/wiki/File:Parque_Nacional_Puyehue.jpg',
-  },
+  ...getParkPhotos('puyehue').map(fromPark),
   {
     source: require('../../../assets/images/reference/nothofagus-dombeyi.jpg'),
     a11y: 'Foto de referencia de un coigüe. No fue tomada en el sendero.',
@@ -41,8 +45,15 @@ const trailPhotos: TrailPhoto[] = [
   },
 ];
 
-/** Portada del sendero `trailId`, elegida por la suma de los caracteres de su id. */
+// Orden de portadas de los senderos publicados, para que dos de una misma lista no repitan foto.
+const trailIds = [
+  'puyehue-anticura-catrue', 'puyehue-el-indio', 'puyehue-salto-del-pudu', 'puyehue-la-princesa', 'puyehue-repucura',
+  'puyehue-rio-anticura', 'puyehue-volcan-puyehue', 'puyehue-antillanca-ruta', 'puyehue-crater-raihuen-casablanca',
+];
+
+/** Portada del sendero `trailId`; uno que no está en la lista la elige por la suma de los caracteres de su id. */
 export function getTrailPhoto(trailId: string): TrailPhoto {
-  const sum = [...trailId].reduce((total, char) => total + char.charCodeAt(0), 0);
-  return trailPhotos[sum % trailPhotos.length];
+  const known = trailIds.indexOf(trailId);
+  const index = known >= 0 ? known : [...trailId].reduce((total, char) => total + char.charCodeAt(0), 0);
+  return trailPhotos[index % trailPhotos.length];
 }

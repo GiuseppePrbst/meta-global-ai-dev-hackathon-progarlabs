@@ -12,7 +12,7 @@ import { Onboarding } from '@/features/onboarding/onboarding';
 import { useOnboardingSeen } from '@/features/onboarding/onboarding-seen';
 import { loadColorScheme } from '@/features/settings/color-scheme';
 import { SplashOverlay } from '@/features/splash/splash-overlay';
-import { fonts, useTheme } from '@/ui';
+import { fonts, SystemNavigationBar, useTheme } from '@/ui';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -41,6 +41,7 @@ export default function RootLayout() {
     <QueryClientProvider client={queryClient}>
       <GestureHandlerRootView style={{ flex: 1, backgroundColor: color.background }}>
         <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
+        <SystemNavigationBar on="dark" />
         {/* Bajo la presentación la app ya carga, pero queda fuera del lector de pantalla hasta cerrarla. */}
         <View style={{ flex: 1 }} importantForAccessibility={onboardingSeen && splashDone ? 'auto' : 'no-hide-descendants'}>
           <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.background } }} />

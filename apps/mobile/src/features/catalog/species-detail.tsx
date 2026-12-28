@@ -5,6 +5,7 @@ import Animated, { interpolate, type SharedValue, useAnimatedStyle, useReducedMo
 
 import type { SourceRef, Taxon } from '@/domain/taxon';
 import { getReferencePhoto } from '@/features/catalog/reference-photos';
+import { remotePhoto } from '@/features/catalog/remote-photo';
 import { conservationSummary } from '@/features/catalog/taxon';
 import { useTaxonConservation } from '@/features/catalog/use-taxon';
 import { addToGuide, removeFromGuide, useGuideEntry } from '@/features/guide/use-guide';
@@ -43,7 +44,7 @@ export function SpeciesHero({ taxon, scrollY, barBottom, onNameLayout }: {
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
   const remote = taxon.media[0];
   const useRemote = Boolean(remote) && remote.url !== failedUrl;
-  const photo: ImageSourcePropType | undefined = useRemote ? { uri: remote.url } : getReferencePhoto(taxon.id)?.source;
+  const photo: ImageSourcePropType | undefined = useRemote ? remotePhoto(remote.url) : getReferencePhoto(taxon.id)?.source;
   const entry = useGuideEntry(taxon.id);
   const reducedMotion = useReducedMotion();
   const [photoHeight, setPhotoHeight] = useState(0);
@@ -229,9 +230,7 @@ export function SpeciesDetail({ taxon }: { taxon: Taxon }) {
         <Section title={t.detail.photosTitle}>
           {taxon.media.map((media) => (
             <View key={media.id} style={[cardStyle, styles.photoCard]}>
-              <View style={styles.thumb}>
-                <CoverImage source={{ uri: media.url }} accessible accessibilityLabel={t.detail.photoA11y(taxon.commonName)} />
-              </View>
+              <PhotoThumb key={media.url} url={media.url} label={t.detail.photoA11y(taxon.commonName)} />
               <View style={styles.photoText}>
                 <Text variant="bodySmall">{t.detail.photoCredit(media.author, media.license)}</Text>
                 <Text variant="bodySmall" tone="onSurfaceVariant">{t.detail.photoReview[media.reviewStatus]}</Text>
@@ -273,6 +272,18 @@ export function SpeciesDetail({ taxon }: { taxon: Taxon }) {
       <Section title={t.detail.identificationTitle}>
         <Text variant="bodyMedium">{t.detail.identificationStatus[taxon.identification.status]}</Text>
       </Section>
+    </View>
+  );
+}
+
+/** Miniatura de una foto remota; sin señal muestra una hoja en vez de un hueco en blanco. */
+function PhotoThumb({ url, label }: { url: string; label: string }) {
+  const { color } = useTheme();
+  const [failed, setFailed] = useState(false);
+  return (
+    <View style={[styles.thumb, { backgroundColor: color.limeSoft }]}>
+      <LeafIcon color={color.onLimeSoft} size={28} />
+      {failed ? null : <CoverImage source={remotePhoto(url)} onError={() => setFailed(true)} accessible accessibilityLabel={label} />}
     </View>
   );
 }
@@ -390,7 +401,7 @@ const styles = StyleSheet.create({
   noteIcon: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   noteText: { flex: 1, gap: space.xxs, paddingTop: space.xxs },
   photoCard: { flexDirection: 'row', gap: space.md, padding: space.sm, alignItems: 'center' },
-  thumb: { width: 88, height: 88, borderRadius: radius.md, overflow: 'hidden' },
+  thumb: { width: 88, height: 88, borderRadius: radius.md, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
   photoText: { flex: 1, gap: space.xxs },
   sourceRow: { flexDirection: 'row', gap: space.sm, alignItems: 'flex-start' },
   limitations: { gap: space.xs, paddingTop: space.sm },
