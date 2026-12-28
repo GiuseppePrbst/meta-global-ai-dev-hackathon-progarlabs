@@ -17,7 +17,7 @@ export default function AskWiloScreen() {
     return (
       <>
         <StatusBar style="light" />
-        <SystemNavigationBar on="surface" />
+        <SystemNavigationBar on="dark" />
         <IdentifyResult species={species} onBack={back} />
       </>
     );
