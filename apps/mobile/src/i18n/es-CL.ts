@@ -551,9 +551,10 @@ export const t = {
       ['Fotos', 'Se analizan en el teléfono y se borran al terminar. Las de tu galería no se tocan.'],
       ['Wilo', 'Responde en el teléfono, con las fichas incluidas en la app.'],
       ['Voz', 'Usa el dictado de tu teléfono. Si no tiene español sin conexión, ese servicio (por ejemplo, el de Google) puede procesar el audio en internet. WiloQuest no lo graba.'],
-      ['Mapa', 'El fondo se descarga de EOX u OpenStreetMap, que reciben tu dirección IP, como cualquier sitio web.'],
+      ['Internet', 'El fondo del mapa se descarga de EOX u OpenStreetMap y algunas fotos, de Wikimedia. Reciben tu dirección IP, como cualquier sitio web.'],
       ['Ubicación', 'La app no usa tu ubicación.'],
     ] as [string, string][],
+    privacyPolicy: 'Leer la política de privacidad',
     replayOnboarding: 'Volver a ver la presentación',
     aboutTitle: 'Acerca de',
     aboutRows: (version: string) =>

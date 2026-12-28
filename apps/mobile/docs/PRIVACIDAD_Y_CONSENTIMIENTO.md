@@ -11,6 +11,7 @@ Versión 25-12-2026. Aplica [DATA_GOVERNANCE.md](../../../docs/DATA_GOVERNANCE.m
 | Voz | La app no graba audio: usa el dictado del teléfono | Depende del teléfono: si no tiene español sin conexión, su servicio de voz (por ejemplo, Google) puede procesar el audio en internet |
 | Guía, senderos, guardadas y perfil | Almacenamiento privado de la app, sin cifrado propio | No. `allowBackup` está desactivado, así que Android tampoco los respalda |
 | Mapa de fondo | Caché del WebView | EOX u OpenStreetMap reciben la dirección IP y el área visible |
+| Fotos de especies y senderos | Caché de la app | Wikimedia recibe la dirección IP al descargarlas |
 | Ubicación | No se pide ni se usa | No |
 
 Sin cuentas, analítica ni informes de fallos de terceros.
@@ -19,7 +20,7 @@ Sin cuentas, analítica ni informes de fallos de terceros.
 
 - **Cámara:** al usar Identificar. Sin ella se puede elegir una foto con el selector del sistema, que no da acceso al resto de la galería.
 - **Micrófono:** solo al tocar el botón de voz de Wilo.
-- **Internet:** para el fondo del mapa y los enlaces a las fuentes.
+- **Internet:** para el fondo del mapa, algunas fotos de Wikimedia y los enlaces a las fuentes.
 
 ## Si se enciende el servicio en línea
 

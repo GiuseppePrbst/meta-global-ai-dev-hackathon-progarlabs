@@ -1,6 +1,6 @@
 # Builds y distribución
 
-Versión 25-12-2026. La beta es un APK para Android que se instala directamente, sin Google Play.
+Versión 28-12-2026. La beta se instala como APK directo y se prepara para la prueba cerrada de Google Play.
 
 ## Cómo se genera
 
@@ -33,6 +33,10 @@ La clave **nunca** entra al repositorio. Si se pierde, no se puede instalar una 
 
 `npm ci && npm run android` compila e instala una versión de desarrollo; exige el SDK de Android. Para que Identificar funcione hay que generar antes el modelo con `modules/tree-classifier/training/build_model.py`. Expo Go no sirve: la app usa módulos nativos propios.
 
-## iOS y Google Play
+## Google Play
 
-Fuera de alcance de la beta. En iOS falta compilar el identificador e inscribirse en Apple Developer.
+El trabajo **apk** genera también `app-release.aab`, el formato que exige Google Play, solo con arquitecturas de teléfono. Queda en el mismo borrador. Antes de subirlo se quita la firma de depuración y se firma con `jarsigner` y la clave de ProGarLabs, que actúa como clave de subida. Google puede firmar la versión de la tienda con otra clave: en ese caso no se instala encima del APK directo y hay que desinstalarlo antes.
+
+## iOS
+
+Fuera de alcance de la beta: falta compilar el identificador e inscribirse en Apple Developer.
