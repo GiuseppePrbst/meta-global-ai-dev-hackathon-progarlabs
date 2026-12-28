@@ -82,8 +82,10 @@ jobs:
       - id: cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: apps/mobile/app-release.apk
-          key: wiloquest-apk-${{ hashFiles('apps/mobile/src/**', 'apps/mobile/assets/**', 'apps/mobile/modules/**', 'apps/mobile/app.json', 'apps/mobile/package.json', 'apps/mobile/package-lock.json') }}
+          path: |
+            apps/mobile/app-release.apk
+            apps/mobile/app-release.aab
+          key: wiloquest-apk-aab-${{ hashFiles('apps/mobile/src/**', 'apps/mobile/assets/**', 'apps/mobile/modules/**', 'apps/mobile/app.json', 'apps/mobile/package.json', 'apps/mobile/package-lock.json') }}
       - if: steps.cache.outputs.cache-hit != 'true'
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -114,11 +116,20 @@ jobs:
         run: |
           ./gradlew :app:assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a,x86_64 -Pexpo.useLegacyPackaging=true
           mv app/build/outputs/apk/release/app-release.apk ..
+          # Google Play only takes bundles, and splits them per device: only real phone architectures.
+          ./gradlew :app:bundleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
+          mv app/build/outputs/bundle/release/app-release.aab ..
         working-directory: apps/mobile/android
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: wiloquest-apk
           path: apps/mobile/app-release.apk
+          compression-level: 0
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: wiloquest-aab
+          path: apps/mobile/app-release.aab
           compression-level: 0
           if-no-files-found: error
 
@@ -190,4 +201,4 @@ jobs:
           gh release delete "$TAG" --yes || true
           gh release create "$TAG" --draft --prerelease --target "$COMMIT" --title "WiloQuest Android, prueba" \
             --notes "Compilado desde $COMMIT. Firmado con la clave de depuración: no distribuir." \
-            wiloquest-apk/app-release.apk emulator-results.zip
+            wiloquest-apk/app-release.apk wiloquest-aab/app-release.aab emulator-results.zip
