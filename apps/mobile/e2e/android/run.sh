@@ -8,6 +8,9 @@ adb logcat -c
 adb logcat -v time '*:E' ReactNativeJS:V > results/logcat.txt &
 trap 'kill %1; adb shell dumpsys meminfo com.progarlabs.wiloquest > results/meminfo.txt || true' EXIT
 
+# El lanzador del emulador a veces no responde al arrancar y su aviso tapa la app. Un cierre de la app
+# igual hace fallar el recorrido y queda en logcat.
+adb shell settings put global hide_error_dialogs 1
 adb install app-release.apk
 adb shell mkdir -p /sdcard/Pictures
 adb push ../../assets/images/reference/eucryphia-cordifolia.jpg /sdcard/Pictures/ulmo.jpg
