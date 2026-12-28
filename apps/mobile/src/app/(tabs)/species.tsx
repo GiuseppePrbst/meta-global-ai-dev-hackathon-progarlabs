@@ -13,7 +13,7 @@ import { formatDate, t } from '@/i18n/es-CL';
 import {
   BookmarkIcon, CloseIcon, EmptyState, FilterChip, type IconComponent, IconButton, InfoIcon, LoadingState, ScreenHeader,
   SearchField, SearchIcon,
-  space, Text, useTheme,
+  space, Text, useLayoutMotion, useTheme,
   NAVIGATION_BAR_OVERLAP,
 } from '@/ui';
 
@@ -37,6 +37,7 @@ export default function SpeciesListScreen() {
   const { data: guide } = useGuide();
   const inGuide = useMemo(() => new Set((guide ?? []).map((entry) => entry.speciesId)), [guide]);
   const reducedMotion = useReducedMotion();
+  const motion = useLayoutMotion();
   const [searching, setSearching] = useState(false);
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<SpeciesFilter>({ kind: 'all' });
@@ -87,7 +88,7 @@ export default function SpeciesListScreen() {
         </IconButton>
       }>
         {searching ? (
-          <Animated.View entering={FadeIn.duration(160)} exiting={FadeOut.duration(100)}>
+          <Animated.View entering={motion(FadeIn.duration(160))} exiting={motion(FadeOut.duration(100))}>
             <SearchField value={query} onChangeText={setQuery} placeholder={t.species.searchPlaceholder} autoFocus
               label={t.species.searchLabel} clearLabel={t.species.clearSearch} />
           </Animated.View>

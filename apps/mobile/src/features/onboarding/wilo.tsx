@@ -14,7 +14,7 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { GREET_LAYERS, WiloGreetRig } from '@/features/onboarding/wilo-greet-rig';
-import { easeOutExpo } from '@/ui';
+import { easeOutExpo, useLayoutMotion } from '@/ui';
 
 // Wilo, el huillín guía. Cada pose es un recorte del arte original (ver assets/images/wilo/ATTRIBUTION.md)
 // con su propia animación en reposo; al tocarlo da un salto. El saludo va articulado por partes
@@ -55,6 +55,7 @@ type WiloProps = {
 };
 
 export function Wilo({ pose, width, height, accessibilityLabel }: WiloProps) {
+  const motion = useLayoutMotion();
   const reducedMotion = useReducedMotion();
   const jump = useSharedValue(0);
   const [pokes, setPokes] = useState(0);
@@ -78,8 +79,8 @@ export function Wilo({ pose, width, height, accessibilityLabel }: WiloProps) {
       <Animated.View style={[StyleSheet.absoluteFill, jumpStyle]}>
         {/* La clave remonta la pose: la anterior se desvanece y la nueva entra con su gesto. */}
         <Animated.View key={pose} style={styles.center}
-          entering={pose === 'swim' ? swimIn : softIn}
-          exiting={FadeOut.duration(140)}>
+          entering={motion(pose === 'swim' ? swimIn : softIn)}
+          exiting={motion(FadeOut.duration(140))}>
           <IdlePose pose={pose} width={width} height={height} animate={!reducedMotion} pokes={pokes} />
         </Animated.View>
       </Animated.View>

@@ -10,7 +10,7 @@ import type { Basemap } from '@/features/atlas/basemap';
 import { t } from '@/i18n/es-CL';
 import {
   ChevronIcon, ChevronLeftIcon, CoverImage, EmptyState, IconButton, InfoIcon, LayersIcon, MapIcon, radius, space, StatusBanner, Text,
-  useTheme,
+  useLayoutMotion, useTheme,
 } from '@/ui';
 
 // Piezas que flotan sobre el mapa oscuro, o lo tapan mientras no puede mostrarse.
@@ -28,6 +28,7 @@ type MapHeaderProps = {
 
 /** Título y acciones sobre un velo que oscurece el borde superior del mapa. */
 export function MapHeader({ title, onBack, backA11y, basemap, onToggleBasemap, onOpenInfo, onLayout }: MapHeaderProps) {
+  const motion = useLayoutMotion();
   const satellite = basemap === 'satellite';
   const { color } = useTheme();
   const insets = useSafeAreaInsets();
@@ -45,14 +46,14 @@ export function MapHeader({ title, onBack, backA11y, basemap, onToggleBasemap, o
       </Svg>
       <View style={[styles.titleRow, { paddingTop: insets.top + space.sm }]} pointerEvents="box-none">
         {onBack ? (
-          <Animated.View entering={FadeIn.duration(220)} exiting={FadeOut.duration(120)} style={styles.back}>
+          <Animated.View entering={motion(FadeIn.duration(220))} exiting={motion(FadeOut.duration(120))} style={styles.back}>
             <IconButton label={backA11y ?? t.parks.back} onPress={onBack} look="plain">
               <ChevronLeftIcon color={color.onDark} size={24} />
             </IconButton>
           </Animated.View>
         ) : null}
         {/* El título cambia con la etapa: entra con un fundido corto. */}
-        <Animated.View key={title} entering={FadeIn.duration(260)} style={styles.title}>
+        <Animated.View key={title} entering={motion(FadeIn.duration(260))} style={styles.title}>
           <Text variant="headline" tone="onDark" accessibilityRole="header" numberOfLines={1}>{title}</Text>
         </Animated.View>
         {/* Alterna el mapa base: satelital u OpenStreetMap. */}
@@ -129,9 +130,10 @@ export function TrailOption({ name, photo, meta, metaA11y, note, walked, onPress
 
 /** Aviso de que el mapa base no cargó del todo; las fichas no dependen de él. */
 export function MapNotices({ tileError }: { tileError: boolean }) {
+  const motion = useLayoutMotion();
   if (!tileError) return null;
   return (
-    <Animated.View entering={FadeIn.duration(240)} style={styles.notices} accessibilityLiveRegion="polite">
+    <Animated.View entering={motion(FadeIn.duration(240))} style={styles.notices} accessibilityLiveRegion="polite">
       <StatusBanner on="dark" message={t.map.tileError} />
     </Animated.View>
   );
@@ -139,6 +141,7 @@ export function MapNotices({ tileError }: { tileError: boolean }) {
 
 /** Telón mientras carga el mapa base; se retira con un fundido. */
 export function MapLoading() {
+  const motion = useLayoutMotion();
   const { color } = useTheme();
   const reducedMotion = useReducedMotion();
   const first = useSharedValue(0);
@@ -153,7 +156,7 @@ export function MapLoading() {
   }, [first, second, reducedMotion]);
 
   return (
-    <Animated.View exiting={FadeOut.duration(480)} style={[styles.curtain, { backgroundColor: color.dark }]}
+    <Animated.View exiting={motion(FadeOut.duration(480))} style={[styles.curtain, { backgroundColor: color.dark }]}
       accessibilityLiveRegion="polite" accessible accessibilityLabel={t.map.loading}>
       <View style={styles.loadingMark}>
         {reducedMotion ? null : (

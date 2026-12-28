@@ -2,7 +2,7 @@ import { useIsFocused } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { BackHandler, type LayoutChangeEvent, Linking, StyleSheet, View } from 'react-native';
-import Animated, { FadeIn, FadeInDown, FadeOutDown, SlideInDown, useReducedMotion } from 'react-native-reanimated';
+import Animated, { FadeInDown, FadeOutDown, SlideInDown, useReducedMotion } from 'react-native-reanimated';
 
 import {
   ATTRIBUTION, type Basemap, DEFAULT_BASEMAP, EOX_ACCESSED, EOX_LICENSE_URL, OSM_ACCESSED, OSM_COPYRIGHT,
@@ -19,7 +19,7 @@ import { useWalks } from '@/features/journal/use-walks';
 import type { QueryResult } from '@/features/query-result';
 import { formatDate, t } from '@/i18n/es-CL';
 import AtlasMap, { type AtlasMapHandle, type AtlasMapStatus, type AtlasStage } from '@/map/atlas-map';
-import { Button, DataRows, easeOutExpo, NAVIGATION_BAR_OVERLAP, Sheet, space, Text, TextButton, useTheme } from '@/ui';
+import { Button, DataRows, easeOutExpo, NAVIGATION_BAR_OVERLAP, Sheet, space, Text, TextButton, useLayoutMotion, useTheme } from '@/ui';
 
 // El DOM component necesita `window`: en web con render de servidor se monta solo en el cliente.
 const noSubscription = () => () => {};
@@ -32,6 +32,7 @@ const parentStage: Record<AtlasStage, AtlasStage | null> = { parks: null, park: 
 const bottomInset = (cardHeight: number) => cardHeight + space.md + NAVIGATION_BAR_OVERLAP;
 
 export default function MapScreen() {
+  const motion = useLayoutMotion();
   const { color } = useTheme();
   const reducedMotion = useReducedMotion();
   const focused = useIsFocused();
@@ -162,14 +163,14 @@ export default function MapScreen() {
         ) : null}
         <View onLayout={(event) => stage !== 'park' && setCardHeight(event.nativeEvent.layout.height)}>
           {stage === 'parks' ? (
-            <Animated.View key="parks" entering={FadeInDown.duration(420).easing(easeOutExpo)} exiting={FadeOutDown.duration(160)}>
+            <Animated.View key="parks" entering={motion(FadeInDown.duration(420).easing(easeOutExpo))} exiting={motion(FadeOutDown.duration(160))}>
               <View onLayout={onStageCardLayout}>
                 <ParksHint parks={parks} onOpen={openPark} />
               </View>
             </Animated.View>
           ) : stage === 'park' && park ? (
-            <Animated.View key="park" entering={reducedMotion ? FadeIn.duration(200) : SlideInDown.duration(560).easing(easeOutExpo)}
-              exiting={FadeOutDown.duration(180)}>
+            <Animated.View key="park" entering={motion(SlideInDown.duration(560).easing(easeOutExpo))}
+              exiting={motion(FadeOutDown.duration(180))}>
               <View onLayout={onStageCardLayout}>
                 <ParkCard park={park} photos={getParkPhotos(park.id)} profile={parkProfile} onVisit={() => goTo('trails')}
                   onClose={() => goTo('parks')}
@@ -177,7 +178,7 @@ export default function MapScreen() {
               </View>
             </Animated.View>
           ) : park ? (
-            <Animated.View key="trails" entering={FadeInDown.duration(380).easing(easeOutExpo)} exiting={FadeOutDown.duration(160)}>
+            <Animated.View key="trails" entering={motion(FadeInDown.duration(380).easing(easeOutExpo))} exiting={motion(FadeOutDown.duration(160))}>
               <View onLayout={onStageCardLayout}>
                 <ParkTrailsCard parkName={park.name} trails={trailChoices} onPick={setTrailId} />
               </View>
