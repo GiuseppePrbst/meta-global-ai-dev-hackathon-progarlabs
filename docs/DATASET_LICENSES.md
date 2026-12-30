@@ -52,8 +52,9 @@ Pendiente (Giuseppe propuesto): confirmar la identificación de cada foto, reemp
 
 Hepta Insights: **RESTRICTED**, sin licencia pública. La autorización específica del
 30-10-2026 al final de este registro permite fotos/videos seleccionados en Meta para
-esta misión. Otros usos siguen excluidos; no publicar imágenes/LiDAR/coordenadas/
-derivados/pesos ni entrenar durante esta misión. Fuera del repositorio y worktrees.
+esta misión. Desde el 30-12-2026 se permite además entrenar modelos con esas fotos/videos,
+en privado. Otros usos siguen excluidos; no publicar imágenes/LiDAR/coordenadas/
+derivados/pesos. Fuera del repositorio y worktrees.
 Ver [gobernanza](DATA_GOVERNANCE.md).
 
 ## Plantilla para una incorporación

@@ -1,6 +1,6 @@
 {
  "schema_version": "1.0.0",
- "knowledge_version": "sha256:67bf3694126666e840f385e3ee549cdb337c15e39862d035646ef8d3c8d189e9",
+ "knowledge_version": "sha256:18ecf9e5ea6c19288d482b5ca79e951af807f5e96637c54656d1118a6ea72fb2",
  "snapshot": {
   "id": "knowledge-atlas",
   "type": "KnowledgeSnapshot",
@@ -12,7 +12,7 @@
   },
   "accessed_at": "2026-11-03",
   "updated_at": null,
-  "version": "sha256:67bf3694126666e840f385e3ee549cdb337c15e39862d035646ef8d3c8d189e9",
+  "version": "sha256:18ecf9e5ea6c19288d482b5ca79e951af807f5e96637c54656d1118a6ea72fb2",
   "license": "Ver cada entidad",
   "review_status": "built_offline",
   "confidence": "mixed",
@@ -25,7 +25,7 @@
   "data": {
    "counts": {
     "ConservationAssessment": 11,
-    "DocumentPassage": 112,
+    "DocumentPassage": 113,
     "KnowledgeSource": 4,
     "MapResource": 79,
     "Park": 46,
@@ -55,7 +55,7 @@
     "valparaiso"
    ]
   },
-  "content_sha256": "sha256:f9ace0843f49e6dc753921a34f33fb87c9550f97e301e4b795d9efaf83c5b204"
+  "content_sha256": "sha256:9412ae92c25c2ed2e51a27588bf7ed3a9a122120d6abbff02fb41314a9b73f9c"
  },
  "entities": [
   {
@@ -1013,6 +1013,35 @@
    "content_sha256": "sha256:c3490a0033a7ff4d9e0baee193f55927881d25f6204cd0978460a92c562711b1"
   },
   {
+   "id": "doc--data_governance--13",
+   "type": "DocumentPassage",
+   "name": "Gobernanza de datos: Entrenamiento con fotos y videos Hepta — 30-12-2026",
+   "source": {
+    "title": "Gobernanza de datos",
+    "url": "docs/DATA_GOVERNANCE.md",
+    "kind": "repository"
+   },
+   "accessed_at": "2026-11-03",
+   "updated_at": null,
+   "version": null,
+   "license": "Documentación del repositorio",
+   "review_status": "repository_document",
+   "confidence": "repository_curated",
+   "coverage": {},
+   "limitations": [
+    "Extracto de documentación técnica; ver el documento completo."
+   ],
+   "search_terms": [
+    "Entrenamiento con fotos y videos Hepta — 30-12-2026"
+   ],
+   "data": {
+    "document": "docs/DATA_GOVERNANCE.md",
+    "heading": "Entrenamiento con fotos y videos Hepta — 30-12-2026",
+    "text": "La dirección del proyecto pidió retirar la prohibición de entrenar modelos con las fotos y videos Hepta autorizados. Reemplaza solo esa frase en las secciones del 30-10-2026. El entrenamiento es privado: medios, anotaciones, derivados y pesos quedan fuera de Git, worktrees y CI, y no se publican. No se amplía a LiDAR ni a imágenes aéreas de terceros. Las evaluaciones siguen separando los datos de entrenamiento de los de prueba."
+   },
+   "content_sha256": "sha256:80051716709bf2fad770468faf3c75afdaba7e7becf8564acfc42d275753199a"
+  },
+  {
    "id": "doc--data_governance--2",
    "type": "DocumentPassage",
    "name": "Gobernanza de datos: Admisión de un recurso",
@@ -1559,9 +1588,9 @@
    "data": {
     "document": "docs/DATASET_LICENSES.md",
     "heading": "No admitidos",
-    "text": "Hepta Insights: **RESTRICTED**, sin licencia pública. La autorización específica del 30-10-2026 al final de este registro permite fotos/videos seleccionados en Meta para esta misión. Otros usos siguen excluidos; no publicar imágenes/LiDAR/coordenadas/ derivados/pesos ni entrenar durante esta misión. Fuera del repositorio y worktrees. Ver [gobernanza](DATA_GOVERNANCE.md)."
+    "text": "Hepta Insights: **RESTRICTED**, sin licencia pública. La autorización específica del 30-10-2026 al final de este registro permite fotos/videos seleccionados en Meta para esta misión. Desde el 30-12-2026 se permite además entrenar modelos con esas fotos/videos, en privado. Otros usos siguen excluidos; no publicar imágenes/LiDAR/coordenadas/ derivados/pesos. Fuera del repositorio y worktrees. Ver [gobernanza](DATA_GOVERNANCE.md)."
    },
-   "content_sha256": "sha256:1f187d7f81fbb24e497e43487db3c5e469452e0139989eefa09c51be5e5b12d5"
+   "content_sha256": "sha256:bbc917d705f4451a66b5708905a03d054953cc3ec3c552fa7b93159d20167b07"
   },
   {
    "id": "doc--dataset_licenses--5",
