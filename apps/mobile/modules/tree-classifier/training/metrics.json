@@ -1,0 +1,285 @@
+{
+  "acceptAt": 0.8,
+  "suggestionsThatAreRight": 0.94,
+  "catalogTrees": {
+    "photos": 2050,
+    "right": 0.577,
+    "wrong": 0.014,
+    "abstained": 0.409
+  },
+  "byTree": {
+    "aextoxicon-punctatum": {
+      "photos": 296,
+      "right": 0.666,
+      "wrong": 0.003,
+      "abstained": 0.331
+    },
+    "eucryphia-cordifolia": {
+      "photos": 173,
+      "right": 0.549,
+      "wrong": 0.017,
+      "abstained": 0.434
+    },
+    "laureliopsis-philippiana": {
+      "photos": 110,
+      "right": 0.564,
+      "wrong": 0.0,
+      "abstained": 0.436
+    },
+    "nothofagus-betuloides": {
+      "photos": 344,
+      "right": 0.526,
+      "wrong": 0.038,
+      "abstained": 0.436
+    },
+    "nothofagus-dombeyi": {
+      "photos": 357,
+      "right": 0.387,
+      "wrong": 0.017,
+      "abstained": 0.597
+    },
+    "nothofagus-pumilio": {
+      "photos": 527,
+      "right": 0.651,
+      "wrong": 0.009,
+      "abstained": 0.34
+    },
+    "podocarpus-nubigenus": {
+      "photos": 79,
+      "right": 0.696,
+      "wrong": 0.0,
+      "abstained": 0.304
+    },
+    "weinmannia-trichosperma": {
+      "photos": 164,
+      "right": 0.683,
+      "wrong": 0.0,
+      "abstained": 0.317
+    }
+  },
+  "otherSubjects": {
+    "photos": 2632,
+    "wronglyAccepted": 0.018
+  },
+  "byOtherSubject": {
+    "Amomyrtus luma": {
+      "photos": 51,
+      "accepted": 0.0
+    },
+    "Amomyrtus meli": {
+      "photos": 21,
+      "accepted": 0.0
+    },
+    "Araucaria araucana": {
+      "photos": 80,
+      "accepted": 0.0
+    },
+    "Aristotelia chilensis": {
+      "photos": 76,
+      "accepted": 0.0
+    },
+    "Austrocedrus chilensis": {
+      "photos": 70,
+      "accepted": 0.014
+    },
+    "Aves": {
+      "photos": 70,
+      "accepted": 0.0
+    },
+    "Azara lanceolata": {
+      "photos": 50,
+      "accepted": 0.04
+    },
+    "Blechnum chilense": {
+      "photos": 54,
+      "accepted": 0.0
+    },
+    "Bryophyta": {
+      "photos": 70,
+      "accepted": 0.0
+    },
+    "Caldcluvia paniculata": {
+      "photos": 57,
+      "accepted": 0.0
+    },
+    "Chusquea quila": {
+      "photos": 41,
+      "accepted": 0.0
+    },
+    "Drimys winteri": {
+      "photos": 90,
+      "accepted": 0.011
+    },
+    "Embothrium coccineum": {
+      "photos": 90,
+      "accepted": 0.0
+    },
+    "Eucalyptus globulus": {
+      "photos": 90,
+      "accepted": 0.011
+    },
+    "Fitzroya cupressoides": {
+      "photos": 52,
+      "accepted": 0.0
+    },
+    "Fuchsia magellanica": {
+      "photos": 90,
+      "accepted": 0.0
+    },
+    "Fungi": {
+      "photos": 70,
+      "accepted": 0.0
+    },
+    "Gevuina avellana": {
+      "photos": 58,
+      "accepted": 0.017
+    },
+    "Insecta": {
+      "photos": 70,
+      "accepted": 0.0
+    },
+    "Laurelia sempervirens": {
+      "photos": 54,
+      "accepted": 0.185
+    },
+    "Lomatia ferruginea": {
+      "photos": 66,
+      "accepted": 0.015
+    },
+    "Lomatia hirsuta": {
+      "photos": 80,
+      "accepted": 0.0
+    },
+    "Luma apiculata": {
+      "photos": 90,
+      "accepted": 0.0
+    },
+    "Maytenus boaria": {
+      "photos": 90,
+      "accepted": 0.022
+    },
+    "Nothofagus alpina": {
+      "photos": 53,
+      "accepted": 0.0
+    },
+    "Nothofagus antarctica": {
+      "photos": 90,
+      "accepted": 0.089
+    },
+    "Nothofagus nitida": {
+      "photos": 47,
+      "accepted": 0.17
+    },
+    "Nothofagus obliqua": {
+      "photos": 67,
+      "accepted": 0.09
+    },
+    "Persea lingue": {
+      "photos": 66,
+      "accepted": 0.076
+    },
+    "Pilgerodendron uviferum": {
+      "photos": 51,
+      "accepted": 0.0
+    },
+    "Pinus radiata": {
+      "photos": 90,
+      "accepted": 0.0
+    },
+    "Podocarpus salignus": {
+      "photos": 52,
+      "accepted": 0.019
+    },
+    "Pseudotsuga menziesii": {
+      "photos": 90,
+      "accepted": 0.0
+    },
+    "Quercus robur": {
+      "photos": 90,
+      "accepted": 0.0
+    },
+    "Rhaphithamnus spinosus": {
+      "photos": 70,
+      "accepted": 0.0
+    },
+    "Salix babylonica": {
+      "photos": 90,
+      "accepted": 0.0
+    },
+    "Saxegothaea conspicua": {
+      "photos": 56,
+      "accepted": 0.018
+    },
+    "Ulex europaeus": {
+      "photos": 90,
+      "accepted": 0.0
+    }
+  },
+  "byThreshold": {
+    "0.5": {
+      "suggestionsThatAreRight": 0.834,
+      "catalogTrees": {
+        "photos": 2050,
+        "right": 0.712,
+        "wrong": 0.065,
+        "abstained": 0.223
+      },
+      "otherSubjects": {
+        "photos": 2632,
+        "wronglyAccepted": 0.06
+      }
+    },
+    "0.6": {
+      "suggestionsThatAreRight": 0.863,
+      "catalogTrees": {
+        "photos": 2050,
+        "right": 0.674,
+        "wrong": 0.048,
+        "abstained": 0.278
+      },
+      "otherSubjects": {
+        "photos": 2632,
+        "wronglyAccepted": 0.046
+      }
+    },
+    "0.7": {
+      "suggestionsThatAreRight": 0.902,
+      "catalogTrees": {
+        "photos": 2050,
+        "right": 0.641,
+        "wrong": 0.029,
+        "abstained": 0.33
+      },
+      "otherSubjects": {
+        "photos": 2632,
+        "wronglyAccepted": 0.031
+      }
+    },
+    "0.8": {
+      "suggestionsThatAreRight": 0.94,
+      "catalogTrees": {
+        "photos": 2050,
+        "right": 0.577,
+        "wrong": 0.014,
+        "abstained": 0.409
+      },
+      "otherSubjects": {
+        "photos": 2632,
+        "wronglyAccepted": 0.018
+      }
+    },
+    "0.9": {
+      "suggestionsThatAreRight": 0.964,
+      "catalogTrees": {
+        "photos": 2050,
+        "right": 0.47,
+        "wrong": 0.007,
+        "abstained": 0.523
+      },
+      "otherSubjects": {
+        "photos": 2632,
+        "wronglyAccepted": 0.008
+      }
+    }
+  }
+}

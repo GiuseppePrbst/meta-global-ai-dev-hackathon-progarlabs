@@ -30,6 +30,7 @@ export function TextButton({ label, onPress, role = 'button', trailing, tone = '
 }
 
 const styles = StyleSheet.create({
-  button: { flexDirection: 'row', alignItems: 'center', gap: space.xs, minHeight: 48, alignSelf: 'flex-start' },
-  label: { textDecorationLine: 'underline' },
+  button: { flexDirection: 'row', alignItems: 'center', gap: space.xs, minHeight: 48, alignSelf: 'flex-start', maxWidth: '100%' },
+  // Un texto largo baja de línea en vez de empujar el ícono fuera de la pantalla.
+  label: { flexShrink: 1, textDecorationLine: 'underline' },
 });

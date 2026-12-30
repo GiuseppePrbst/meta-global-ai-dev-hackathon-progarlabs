@@ -1,10 +1,9 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, {
   Easing,
   FadeInDown,
   interpolate,
-  useAnimatedProps,
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
@@ -13,21 +12,17 @@ import Animated, {
   withSpring,
   withTiming,
 } from 'react-native-reanimated';
-import Svg, { Circle, Polyline } from 'react-native-svg';
 
-import type { DemoTrail } from '@/features/atlas/demo-trail';
+import { getTrailPhoto } from '@/features/atlas/trail-photos';
 import { DISTANCE_GOAL_KM } from '@/features/journal/badges';
 import { JourneyCard } from '@/features/journal/journey-card';
-import { sketchLength, sketchPoints } from '@/features/journal/trail-sketch';
 import type { Walk } from '@/features/journal/walks';
 import { formatDecimal, formatStampDate, t } from '@/i18n/es-CL';
-import { FootprintsIcon, radius, space, StarIcon, Text, useTheme } from '@/ui';
+import { CoverImage, FootprintsIcon, radius, space, StarIcon, Text, useTheme } from '@/ui';
 
-// Senderos como pasaporte: cada recorrido es una estampa con la forma del trazado, que se dibuja sola,
-// y un sello con la fecha que cae al terminar. Arriba, Wilo nada por un camino ondulado hasta la
-// insignia de 10 km (JourneyCard). Con movimiento reducido, todo aparece en su estado final.
-
-const AnimatedPolyline = Animated.createAnimatedComponent(Polyline);
+// Senderos como pasaporte: cada recorrido es una estampa con la foto de referencia del sendero y un
+// sello con la fecha que cae al aparecer. Arriba, Wilo nada por un camino ondulado hasta la insignia de
+// 10 km (JourneyCard). Con movimiento reducido, todo aparece en su estado final.
 
 const subtleIn = (index: number) => FadeInDown
   .withInitialValues({ opacity: 0, transform: [{ translateY: 6 }] })
@@ -50,41 +45,27 @@ export function TrailJourney({ km }: { km: number }) {
 
 // ——— Estampas ———
 
-const SKETCH = 104;
-const SKETCH_PAD = 14;
-
-/** Recorrido completado como estampa del pasaporte; tocarla vuelve a trazarla y estampa el sello. */
-export function WalkStamp({ walk, trail, outing, index }: { walk: Walk; trail: DemoTrail; outing: number; index: number }) {
+/** Sendero recorrido como estampa del pasaporte; tocarla vuelve a estampar el sello. */
+export function WalkStamp({ walk, outing, index }: { walk: Walk; outing: number; index: number }) {
   const { color } = useTheme();
   const reducedMotion = useReducedMotion();
-  const km = formatDecimal(walk.km);
+  const km = walk.km === null ? null : formatDecimal(walk.km);
   const date = formatStampDate(walk.completedAt);
-  const points = useMemo(() => sketchPoints(trail.path, SKETCH, SKETCH, SKETCH_PAD), [trail.path]);
-  const length = useMemo(() => sketchLength(points), [points]);
-  const line = points.map(({ x, y }) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
-  const start = points[0];
-  const end = points[points.length - 1];
-
-  const draw = useSharedValue(reducedMotion ? 1 : 0);
   const stamp = useSharedValue(reducedMotion ? 1 : 0);
 
   const play = (delay: number) => {
     if (reducedMotion) return;
-    draw.set(0);
-    draw.set(withDelay(delay, withTiming(1, { duration: 1000, easing: Easing.inOut(Easing.cubic) })));
     stamp.set(0);
-    // El sello cae cuando el trazo llega al final: baja grande y se asienta con un golpe seco.
-    stamp.set(withDelay(delay + 900, withSequence(withTiming(0.001, { duration: 0 }), withSpring(1, { damping: 11, stiffness: 260, mass: 0.7 }))));
+    // Baja grande y se asienta con un golpe seco.
+    stamp.set(withDelay(delay, withSequence(withTiming(0.001, { duration: 0 }), withSpring(1, { damping: 11, stiffness: 260, mass: 0.7 }))));
   };
 
   useEffect(() => {
-    play(160 + index * 120);
+    play(360 + index * 120);
     // Solo al montar: tocar la estampa la repite.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const lineProps = useAnimatedProps(() => ({ strokeDashoffset: length * (1 - draw.get()) }));
-  const endStyle = useAnimatedStyle(() => ({ opacity: interpolate(draw.get(), [0.92, 1], [0, 1], 'clamp') }));
   const stampStyle = useAnimatedStyle(() => {
     const v = stamp.get();
     return {
@@ -95,31 +76,24 @@ export function WalkStamp({ walk, trail, outing, index }: { walk: Walk; trail: D
 
   return (
     <Animated.View entering={reducedMotion ? undefined : subtleIn(index)}>
-      <Pressable onPress={() => play(0)} accessibilityLabel={t.journal.walkA11y(walk.completedAt, km)}
+      <Pressable onPress={() => play(0)} accessibilityLabel={t.journal.walkA11y(walk.trailName, walk.completedAt, km)}
         accessibilityHint={reducedMotion ? undefined : t.journal.walkReplayHint}
         android_ripple={{ color: color.onDarkRipple, foreground: true }}
         style={({ pressed }) => [styles.stampCard, { backgroundColor: color.dark, opacity: pressed ? 0.94 : 1 }]}>
-        <View style={[styles.sketch, { backgroundColor: color.darkSurface }]}>
-          <Svg width={SKETCH} height={SKETCH}>
-            {/* Huella completa apenas visible, y encima el trazo que se dibuja. */}
-            <Polyline points={line} fill="none" stroke={color.darkSurfaceHigh} strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" />
-            <AnimatedPolyline points={line} fill="none" stroke={color.lime} strokeWidth={3.5} strokeLinecap="round" strokeLinejoin="round"
-              strokeDasharray={`${length} ${length}`} animatedProps={lineProps} />
-            {start ? <Circle cx={start.x} cy={start.y} r={4.5} fill={color.dark} stroke={color.onDark} strokeWidth={2} /> : null}
-          </Svg>
-          {end ? (
-            <Animated.View style={[styles.endDot, { left: end.x - 6, top: end.y - 6, backgroundColor: color.lime, borderColor: color.dark }, endStyle]} />
-          ) : null}
-        </View>
+        <View style={styles.photo}><CoverImage source={getTrailPhoto(walk.trailId).source} /></View>
 
         <View style={styles.stampText}>
           <Text variant="labelMedium" tone="onDarkVariant">{t.journal.walkOuting(outing)}</Text>
-          <Text variant="titleMedium" tone="onDark" numberOfLines={2}>{trail.name}</Text>
-          <View style={styles.km}>
-            <FootprintsIcon color={color.lime} size={18} />
-            <Text variant="number" tone="onDark">{km}</Text>
-            <Text variant="labelMedium" tone="onDarkVariant">km</Text>
-          </View>
+          <Text variant="titleMedium" tone="onDark" numberOfLines={2}>{walk.trailName}</Text>
+          {km === null ? (
+            <Text variant="labelMedium" tone="onDarkVariant">{t.journal.walkNoDistance}</Text>
+          ) : (
+            <View style={styles.km}>
+              <FootprintsIcon color={color.lime} size={18} />
+              <Text variant="number" tone="onDark">{km}</Text>
+              <Text variant="labelMedium" tone="onDarkVariant">km</Text>
+            </View>
+          )}
         </View>
 
         {/* Sello de fecha: lima sobre el bosque, como una estampa de tinta. */}
@@ -136,8 +110,7 @@ export function WalkStamp({ walk, trail, outing, index }: { walk: Walk; trail: D
 
 const styles = StyleSheet.create({
   stampCard: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.sm, paddingRight: space.lg, borderRadius: radius.lg, overflow: 'hidden' },
-  sketch: { width: SKETCH, height: SKETCH, borderRadius: radius.md },
-  endDot: { position: 'absolute', width: 12, height: 12, borderRadius: 6, borderWidth: 2 },
+  photo: { width: 104, height: 104, borderRadius: radius.md, overflow: 'hidden' },
   stampText: { flex: 1, gap: space.xxs, paddingRight: 56 },
   km: { flexDirection: 'row', alignItems: 'baseline', gap: space.xs, marginTop: space.xs },
   stamp: { position: 'absolute', top: space.md, right: space.md, width: 58, height: 58, borderRadius: 29, borderWidth: 2, padding: 3 },

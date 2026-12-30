@@ -3,26 +3,23 @@ import { File, Paths } from 'expo-file-system';
 import { useEffect, useRef } from 'react';
 import { Platform } from 'react-native';
 
-import { identifyTransport, MAX_IMAGE_BYTES, postIdentify } from '@/api/identify';
+import { IDENTIFY_LIVE, MAX_IMAGE_BYTES, postIdentify } from '@/api/identify';
 import type { CapturedPhoto, IdentifyOutcome } from '@/domain/identification';
 import type { Species } from '@/domain/species';
 import type { WiloConsents } from '@/domain/wilo';
-import { getReferencePhoto } from '@/features/catalog/reference-photos';
-import { pickDemoSpecies } from '@/features/identify/wilo-chat';
+import { identifyLocally } from '@/features/identify/local-identifier';
 
-// Identificar la foto recién tomada con POST /identify (src/api/identify.ts, simulado por defecto).
-// En mock, la «candidata» es una especie del catálogo con foto de referencia, elegida al azar sin
-// repetir la anterior (`pickDemoSpecies`). La foto se borra del caché apenas termina la petición.
-// Nunca se reintenta sola: cada POST real reserva presupuesto.
+// Identificar la foto recién tomada, en el teléfono (local-identifier.ts) o, con el modo en línea
+// encendido, con POST /identify. La foto se borra del caché apenas termina. Nunca se reintenta sola: en
+// línea, cada envío cuesta.
 
 export type IdentifyAttempt =
-  | { kind: 'species'; species: Species; outcome: Extract<IdentifyOutcome, { kind: 'candidate' }> }
+  | { kind: 'species'; species: Species; alternatives: string[]; outcome: Extract<IdentifyOutcome, { kind: 'candidate' }> }
   | { kind: 'insufficient'; outcome: Extract<IdentifyOutcome, { kind: 'insufficient' }> }
-  /** La API propuso una especie que el catálogo de la app no tiene: no se muestra como encontrada. */
+  /** Se propuso una especie que el catálogo de la app no tiene: no se muestra como encontrada. */
   | { kind: 'not_in_catalog'; outcome: Extract<IdentifyOutcome, { kind: 'candidate' }> };
 
 export function useIdentify(catalog: readonly Species[] | undefined) {
-  const lastId = useRef<string | null>(null);
   const controller = useRef<AbortController | null>(null);
   useEffect(() => () => controller.current?.abort(), []);
 
@@ -34,17 +31,15 @@ export function useIdentify(catalog: readonly Species[] | undefined) {
     }): Promise<IdentifyAttempt> => {
       controller.current?.abort();
       controller.current = new AbortController();
-      // En mock, la candidata sale del catálogo ya cargado; en vivo se ignora.
-      const send = identifyTransport(
-        () => pickDemoSpecies(known, (id) => !!getReferencePhoto(id), lastId.current)?.id,
-      );
       try {
-        const outcome = await postIdentify(send, photo, given, controller.current.signal);
+        const outcome = IDENTIFY_LIVE
+          ? await postIdentify(fetch, photo, given, controller.current.signal)
+          : await identifyLocally(photo);
         if (outcome.kind === 'insufficient') return { kind: 'insufficient', outcome };
         const species = known.find((s) => s.id === outcome.speciesId);
         if (!species) return { kind: 'not_in_catalog', outcome };
-        lastId.current = species.id;
-        return { kind: 'species', species, outcome };
+        const alternatives = known.filter((s) => outcome.alternatives.includes(s.id)).map((s) => s.commonName);
+        return { kind: 'species', species, alternatives, outcome };
       } finally {
         discardPhoto(photo);
       }
@@ -60,7 +55,7 @@ export function useIdentify(catalog: readonly Species[] | undefined) {
   };
 }
 
-/** Foto de la cámara → `CapturedPhoto`, con su tamaño si se puede leer (la API rechaza más de 10 MiB). */
+/** Foto de la cámara → `CapturedPhoto`, con su tamaño si se puede leer. */
 export function toCapturedPhoto(picture: { uri: string; format?: 'jpg' | 'png' }): CapturedPhoto {
   const png = picture.format === 'png' || picture.uri.startsWith('data:image/png');
   const mimeType = png ? 'image/png' : 'image/jpeg';
@@ -79,7 +74,7 @@ const API_IMAGE_TYPES = new Set<CapturedPhoto['mimeType']>(['image/jpeg', 'image
 
 /**
  * Foto elegida de la galería (expo-image-picker) → `CapturedPhoto`, o `null` si está en un formato que
- * la API no admite (p. ej. HEIC que el sistema no convirtió): la API respondería 415.
+ * la app no admite (p. ej. HEIC que el sistema no convirtió).
  */
 export function libraryPhoto(asset: { uri: string; mimeType?: string | null; fileSize?: number | null }): CapturedPhoto | null {
   const fromUri = asset.uri.match(/^data:(image\/[a-z]+)/i)?.[1];
@@ -102,8 +97,9 @@ function guessFromExtension(uri: string): string | undefined {
   return undefined;
 }
 
+/** La API rechaza más de 10 MiB; en el teléfono el tamaño no importa: la foto se reduce al leerla. */
 export function isTooLarge(photo: CapturedPhoto): boolean {
-  return photo.sizeBytes !== null && photo.sizeBytes > MAX_IMAGE_BYTES;
+  return IDENTIFY_LIVE && photo.sizeBytes !== null && photo.sizeBytes > MAX_IMAGE_BYTES;
 }
 
 /**

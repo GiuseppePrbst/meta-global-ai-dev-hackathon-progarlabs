@@ -2,17 +2,14 @@ import { Platform } from 'react-native';
 
 import { AI_TIMEOUT_MS, apiBaseUrl, type FetchLike, requestJson } from '@/api/client';
 import { appendFile } from '@/api/form-file';
-import { createIdentifyMockFetch, type PickCandidate } from '@/api/mock/identify-mock';
 import type { components } from '@/api/schema.gen';
 import type { CapturedPhoto, IdentifyOutcome } from '@/domain/identification';
 import type { WiloConsents } from '@/domain/wilo';
 
-// Identificar una foto: POST /identify. Pública sin token mientras la demo esté activa, con UNA sola
-// foto y sin segmentación (docs/PUBLIC_DEMO.md). Contrato: docs/api/openapi.json.
-//
-// SIMULADO POR DEFECTO, como Wilo (src/api/wilo.ts): el FormData se arma completo y pasa por
-// `requestJson`, pero lo responde `createIdentifyMockFetch`. Para llamar a la API real basta
-// `EXPO_PUBLIC_IDENTIFY_LIVE=true` en `.env.local`: la foto se envía a Meta y consume presupuesto.
+// Identificar en línea: POST /identify, con UNA sola foto y sin segmentación. Contrato:
+// docs/api/openapi.json. APAGADO por defecto: la foto se analiza en el teléfono
+// (src/features/identify/local-identifier.ts). Se enciende con `EXPO_PUBLIC_IDENTIFY_LIVE=true` y
+// `EXPO_PUBLIC_API_URL`: la foto se envía fuera del teléfono y consume presupuesto real.
 
 export type Identification = components['schemas']['Identification'];
 export type Candidate = components['schemas']['Candidate'];
@@ -22,19 +19,6 @@ export const IDENTIFY_LIVE = process.env.EXPO_PUBLIC_IDENTIFY_LIVE === 'true';
 
 /** Límite de la API por imagen. */
 export const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
-
-/**
- * Transporte de Identificar. En vivo es `fetch`; si no, el mock, que propone la especie que entrega
- * `pickCandidate` (ignorado en vivo).
- */
-export function identifyTransport(pickCandidate: PickCandidate = () => undefined): FetchLike {
-  return IDENTIFY_LIVE ? fetch : createIdentifyMockFetch({ pickCandidate });
-}
-
-/** En mock la URL no sale del dispositivo: no exige `EXPO_PUBLIC_API_URL`. */
-export function identifyBaseUrl(): string {
-  return IDENTIFY_LIVE ? apiBaseUrl() : 'https://identify-mock.invalid';
-}
 
 /**
  * `FormData` exacto de POST /identify en modo público: una foto y los tres consentimientos. Sin
@@ -57,7 +41,7 @@ export async function postIdentify(
 ): Promise<IdentifyOutcome> {
   // En web la foto es un data URI y el FormData necesita el Blob en sí.
   const file = Platform.OS === 'web' ? await (await fetch(photo.uri)).blob() : undefined;
-  const result = await requestJson<Identification>(identifyBaseUrl(), '/identify', {
+  const result = await requestJson<Identification>(apiBaseUrl(), '/identify', {
     method: 'POST',
     body: identifyForm(photo, consents, file),
     signal,
@@ -89,6 +73,7 @@ export function toOutcome(api: Identification): IdentifyOutcome {
       evidence: top.evidence,
       contradictoryEvidence: top.contradictory_evidence ?? [],
       observedTraits: api.observed_traits ?? [],
+      alternatives: candidates.filter((c) => c !== top).map((c) => c.species_id),
     };
   }
   return {

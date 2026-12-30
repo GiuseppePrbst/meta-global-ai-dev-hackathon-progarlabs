@@ -1,8 +1,7 @@
 import { useSyncExternalStore } from 'react';
 
-// Estado de módulo en memoria que varias pantallas leen y cambian (guardadas, recorridos). Se pierde
-// al cerrar la app: cuando exista almacenamiento local, cada store persiste por dentro y sus
-// consumidores siguen igual.
+// Estado de módulo en memoria que varias pantallas leen y cambian. Se pierde al cerrar la app; lo que
+// debe quedar guardado usa `createPersistentStore` (persistent-store.ts), que se apoya en este.
 
 export type MemoryStore<T> = {
   /** Reemplaza el valor; los consumidores se re-renderizan solo si cambia la referencia. */

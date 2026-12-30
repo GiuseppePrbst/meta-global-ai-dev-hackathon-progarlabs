@@ -16,6 +16,7 @@ export * from '@/ui/components/icon-button';
 export * from '@/ui/components/icons';
 export * from '@/ui/components/loading-state';
 export * from '@/ui/components/navigation-bar';
+export * from '@/ui/components/system-navigation-bar';
 export * from '@/ui/components/pending-feature';
 export * from '@/ui/components/pill-tabs';
 export * from '@/ui/components/progress-bar';

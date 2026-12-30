@@ -1,6 +1,6 @@
 import Constants from 'expo-constants';
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Switch, TextInput, View } from 'react-native';
+import { Linking, Pressable, ScrollView, StyleSheet, Switch, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { resetOnboardingSeen } from '@/features/onboarding/onboarding-seen';
@@ -11,7 +11,9 @@ import { Avatar, BackHeader, tagIcons } from '@/features/profile/profile-parts';
 import { saveProfile, useProfile } from '@/features/profile/profile-store';
 import { saveColorScheme } from '@/features/settings/color-scheme';
 import { t } from '@/i18n/es-CL';
-import { Button, CheckIcon, DataRows, FilterChip, LoadingState, radius, space, Text, TextButton, type, useTheme } from '@/ui';
+import { Button, CheckIcon, DataRows, FilterChip, LoadingState, radius, space, SystemNavigationBackdrop, Text, TextButton, type, useTheme } from '@/ui';
+
+const PRIVACY_POLICY_URL = 'https://progarlabs.com/wiloquest/privacy';
 
 type SaveState = 'idle' | 'saved' | 'memoryOnly';
 
@@ -37,7 +39,7 @@ export default function ProfileSettingsScreen() {
 
           <Section title={t.profile.privacyTitle}>
             <DataRows rows={t.profile.privacyRows} />
-            <Text variant="bodySmall" tone="onSurfaceVariant">{t.profile.ageNote}</Text>
+            <TextButton label={t.profile.privacyPolicy} role="link" onPress={() => Linking.openURL(PRIVACY_POLICY_URL)} />
             <TextButton label={t.profile.replayOnboarding} onPress={resetOnboardingSeen} />
           </Section>
 
@@ -52,6 +54,7 @@ export default function ProfileSettingsScreen() {
       ) : (
         <LoadingState label={t.profile.loading} />
       )}
+      <SystemNavigationBackdrop />
     </View>
   );
 }

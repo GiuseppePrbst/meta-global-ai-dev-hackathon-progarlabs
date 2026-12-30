@@ -21,7 +21,7 @@ import {
   SpeciesIcon,
   Text,
   TextButton,
-  useTheme,
+  useLayoutMotion, useTheme,
 } from '@/ui';
 
 // Presentación del primer inicio: Wilo explica las cinco pestañas, en el mismo orden que la barra.
@@ -38,6 +38,7 @@ const STEPS: { tab: TabKey; label: string; icon: IconComponent; pose: WiloPose }
 ];
 
 export function Onboarding() {
+  const motion = useLayoutMotion();
   const { color } = useTheme();
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
@@ -50,7 +51,7 @@ export function Onboarding() {
   const stageHeight = Math.min(Math.max(height * 0.3, 170), 280);
 
   return (
-    <Animated.View exiting={FadeOut.duration(220)} accessibilityViewIsModal
+    <Animated.View exiting={motion(FadeOut.duration(220))} accessibilityViewIsModal
       style={[StyleSheet.absoluteFill, { backgroundColor: color.background }]}>
       <View style={[styles.top, { paddingTop: insets.top + space.sm }]}>
         <View style={styles.dots} accessibilityLabel={t.onboarding.stepOf(index + 1, STEPS.length)}>
@@ -69,7 +70,7 @@ export function Onboarding() {
       <View style={styles.body}>
         <Wilo pose={step.pose} width={stageWidth} height={stageHeight} accessibilityLabel={t.onboarding.wiloA11y} />
 
-        <Animated.View key={step.tab} entering={FadeInDown.duration(320).delay(80)}
+        <Animated.View key={step.tab} entering={motion(FadeInDown.duration(320).delay(80))}
           style={[styles.bubble, { backgroundColor: color.surface, shadowColor: color.shadow }]}
           accessibilityLiveRegion="polite">
           <View style={[styles.tail, { backgroundColor: color.surface }]} />
@@ -82,7 +83,7 @@ export function Onboarding() {
         </Animated.View>
       </View>
 
-      <Animated.View entering={FadeIn.duration(400)} style={styles.actions}>
+      <Animated.View entering={motion(FadeIn.duration(400))} style={styles.actions}>
         <Button label={last ? t.onboarding.done : t.onboarding.next}
           onPress={last ? markOnboardingSeen : () => setIndex(index + 1)} />
       </Animated.View>

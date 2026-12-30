@@ -120,17 +120,6 @@ describe('buildActivity', () => {
     ]);
   });
 
-  it('intercala los logros de prueba por fecha, antes de lo demás del mismo día', () => {
-    const achievement = { id: 'x', date: '2026-10-03', name: 'Prueba', rule: 'Regla' };
-    const activity = buildActivity({ catalog, entries: [], walks: [walk('2026-10-03'), walk('2026-10-05')], achievements: [achievement] });
-    expect(activity.map((a) => [a.kind, a.date])).toEqual([
-      ['walk', '2026-10-05'],
-      ['badge', '2026-10-03'],
-      ['achievement', '2026-10-03'],
-      ['walk', '2026-10-03'],
-    ]);
-  });
-
   it('queda vacío sin datos', () => {
     expect(buildActivity({ catalog, entries: [], walks: [] })).toEqual([]);
   });

@@ -1,4 +1,4 @@
-import { describe, expect, it, jest } from '@jest/globals';
+import { beforeAll, describe, expect, it, jest } from '@jest/globals';
 
 import type { FetchLike } from '@/api/client';
 import { IDENTIFY_LIVE, type Identification, identifyForm, postIdentify, toOutcome } from '@/api/identify';
@@ -10,8 +10,12 @@ const given: WiloConsents = { adult: true, externalProcessing: true, rights: tru
 const photo: CapturedPhoto = { uri: 'file:///sintetica.jpg', mimeType: 'image/jpeg', fileName: 'foto.jpg', sizeBytes: 100 };
 const base = { provider: 'meta', execution_status: 'completed', message: 'M' } as const;
 
+beforeAll(() => {
+  process.env.EXPO_PUBLIC_API_URL = 'https://api.invalid';
+});
+
 describe('modo por defecto', () => {
-  it('sin EXPO_PUBLIC_IDENTIFY_LIVE=true, Identificar usa el mock', () => {
+  it('sin EXPO_PUBLIC_IDENTIFY_LIVE=true, la foto se analiza en el teléfono', () => {
     expect(IDENTIFY_LIVE).toBe(false);
   });
 });

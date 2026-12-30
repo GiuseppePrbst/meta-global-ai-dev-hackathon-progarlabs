@@ -83,3 +83,8 @@ export function trailRows(trail: ParkTrail): [label: string, value: string][] {
   ];
   return rows.filter((row): row is [string, string] => row[1] !== null);
 }
+
+/** Kilómetros que suma al diario: la distancia publicada de un sendero a pie; una ruta en vehículo no suma. */
+export function walkedKm(trail: ParkTrail): number | null {
+  return trail.distanceM === null || trail.kind === 'vehicle_route' ? null : trail.distanceM / 1000;
+}

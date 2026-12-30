@@ -1,19 +1,19 @@
 import { NO_CONSENTS, type WiloConsents } from '@/domain/wilo';
 import { createMemoryStore } from '@/features/memory-store';
 
-// Consentimientos para hablar con Wilo y para identificar una foto, válidos mientras la app siga
-// abierta. Empiezan sin marcar y solo cambian por una acción de la persona en la hoja de
+// Consentimientos para enviar una pregunta o una foto a un servicio en línea, válidos mientras la app
+// siga abierta. Solo se piden con el modo en línea encendido: por defecto nada sale del teléfono. Empiezan sin marcar y solo cambian por una acción de la persona en la hoja de
 // consentimiento (docs/PUBLIC_DEMO.md).
 
 export const PRIVACY_URL = 'https://progarlabs.com/privacidad#bosque-vivo';
 
 export const wiloConsentStore = createMemoryStore<WiloConsents>(NO_CONSENTS);
 
-/** Qué se envía: texto, audio o foto. El audio y la foto piden además los derechos de uso. */
-export type ConsentNeed = 'text' | 'voice' | 'photo';
+/** Qué se envía: texto o foto. La foto pide además los derechos de uso. */
+export type ConsentNeed = 'text' | 'photo';
 
 export function needsRights(need: ConsentNeed): boolean {
-  return need !== 'text';
+  return need === 'photo';
 }
 
 /** ¿Faltan declaraciones para este tipo de envío? */

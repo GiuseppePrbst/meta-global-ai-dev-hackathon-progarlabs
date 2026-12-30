@@ -1,7 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
 import { pointInPolygon } from '@/domain/geo';
-import { DEMO_SHAPES } from '@/features/atlas/demo-trail';
 import { getPark, parks, puyehue } from '@/features/atlas/parks';
 
 describe('parques del mapa', () => {
@@ -21,12 +20,6 @@ describe('parques del mapa', () => {
     expect(pointInPolygon(puyehue.labelPoint, puyehue.boundary)).toBe(true);
     // Osorno, a unos 80 km al oeste.
     expect(pointInPolygon({ longitude: -73.13, latitude: -40.57 }, puyehue.boundary)).toBe(false);
-  });
-
-  it('los trazados de demostración de los senderos quedan dentro de su límite', () => {
-    for (const shape of DEMO_SHAPES) {
-      for (const point of shape.path) expect(pointInPolygon(point, puyehue.boundary)).toBe(true);
-    }
   });
 
   it('busca parques por id', () => {

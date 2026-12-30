@@ -4,7 +4,6 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { useReducedMotion } from 'react-native-reanimated';
 
 import { apiErrorMessage } from '@/features/api-error-message';
-import { demoTrailFor } from '@/features/atlas/demo-trail';
 import { applyFilter, familiesOf, type SpeciesFilter } from '@/features/catalog/catalog';
 import { useSpeciesCatalog } from '@/features/catalog/use-species';
 import { collectedCount } from '@/features/guide/guide';
@@ -54,7 +53,7 @@ function JournalScreen() {
     return (
       <View style={[styles.screen, { backgroundColor: color.background }]}>
         <ScreenHeader title={t.journal.title} />
-        {/* El diario cuenta especies del catálogo de la API: si no llegó, se dice, no queda «cargando». */}
+        {/* El diario cuenta especies del catálogo: si no llegó, se dice, no queda «cargando». */}
         {catalogError && !catalog ? (
           <EmptyState accessibilityLiveRegion="assertive" icon={InfoIcon} title={t.journal.errorTitle} body={apiErrorMessage(catalogError)}
             action={{ label: t.common.retry, onPress: refetchCatalog }} />
@@ -118,7 +117,7 @@ function JournalScreen() {
                 <TrailJourney km={totalKm(walks)} />
                 {/* La más reciente primero; el número de salida sigue el orden en que se hicieron. */}
                 {walks.toReversed().map((walk, i) => (
-                  <WalkStamp key={`${walk.completedAt}-${i}`} walk={walk} trail={demoTrailFor(walk.trailId, walk.trailName)} outing={walks.length - i} index={i} />
+                  <WalkStamp key={`${walk.completedAt}-${i}`} walk={walk} outing={walks.length - i} index={i} />
                 ))}
               </View>
             ) : (
@@ -142,7 +141,7 @@ function JournalScreen() {
         ) : null}
 
         <View style={styles.padded}>
-          <StatusBanner message={t.journal.demoNote} />
+          <StatusBanner message={t.journal.localNote} />
         </View>
       </ScrollView>
     </View>

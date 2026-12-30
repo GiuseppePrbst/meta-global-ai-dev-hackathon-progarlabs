@@ -14,9 +14,9 @@ export const DISTANCE_GOAL_KM = 10;
 
 type Inputs = { catalog: Species[]; entries: GuideEntry[]; walks: Walk[] };
 
-/** Kilómetros de todos los recorridos. */
+/** Kilómetros publicados de todos los recorridos; los que no tienen distancia publicada no suman. */
 export function totalKm(walks: Walk[]): number {
-  return walks.reduce((sum, walk) => sum + walk.km, 0);
+  return walks.reduce((sum, walk) => sum + (walk.km ?? 0), 0);
 }
 
 function badge(id: BadgeId, progress: number, goal: number): Badge {

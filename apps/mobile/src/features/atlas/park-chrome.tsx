@@ -22,8 +22,8 @@ import {
 } from '@/ui';
 
 // Tarjetas de las etapas de parque del Atlas: la invitación inicial, la ficha del parque con su
-// galería y la lista de senderos del parque. El texto sale de la API (GET /parks/{id} y
-// GET /parks/{id}/trails); solo las fotos son locales.
+// galería y la lista de senderos del parque. El texto sale del atlas (src/api/parks.ts); las fotos son
+// locales.
 
 /** Entrada escalonada de las piezas de una tarjeta; con movimiento reducido entran sin desplazarse. */
 function useRise(reducedMotion: boolean) {
@@ -293,7 +293,7 @@ function Dot({ index, width, x }: { index: number; width: number; x: SharedValue
   return <Animated.View style={[styles.dot, { backgroundColor: color.lime }, style]} />;
 }
 
-export type TrailChoice = { id: string; name: string; photo: ParkPhoto['source']; meta: string; metaA11y: string; note: string };
+export type TrailChoice = { id: string; name: string; photo: ParkPhoto['source']; meta: string; metaA11y: string; note: string; walked: number };
 
 type ParkTrailsCardProps = {
   parkName: string;
@@ -302,7 +302,7 @@ type ParkTrailsCardProps = {
   onPick: (id: string) => void;
 };
 
-/** Etapa de senderos: los senderos del parque según la API, con su trazado de demostración en el mapa. */
+/** Etapa de senderos: los senderos del parque según el atlas; tocar uno abre su ficha. */
 export function ParkTrailsCard({ parkName, trails: { data, isPending, error, refetch }, onPick }: ParkTrailsCardProps) {
   const reducedMotion = useReducedMotion();
   const rise = useRise(reducedMotion);
@@ -319,7 +319,7 @@ export function ParkTrailsCard({ parkName, trails: { data, isPending, error, ref
           <ScrollView contentContainerStyle={styles.trailList} showsVerticalScrollIndicator={false}>
             {data.map((trail, index) => (
               <Animated.View key={trail.id} entering={rise(1 + Math.min(index, 6))}>
-                <TrailOption name={trail.name} photo={trail.photo} meta={trail.meta} metaA11y={trail.metaA11y} note={trail.note}
+                <TrailOption name={trail.name} photo={trail.photo} meta={trail.meta} metaA11y={trail.metaA11y} note={trail.note} walked={trail.walked}
                   onPress={() => onPick(trail.id)} />
               </Animated.View>
             ))}

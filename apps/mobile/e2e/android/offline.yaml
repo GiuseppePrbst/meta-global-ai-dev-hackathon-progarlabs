@@ -1,0 +1,98 @@
+# Recorrido principal, en modo avión: identificar, preguntar, sumar a la guía, anotar un sendero y
+# encontrar todo en el diario al volver a abrir la app.
+appId: com.progarlabs.wiloquest
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: '¡Hola, soy Wilo!'
+    timeout: 60000
+- takeScreenshot: 01-bienvenida
+- repeat:
+    times: 4
+    commands:
+      - tapOn: 'Siguiente'
+- tapOn: '¡A explorar!'
+
+# La app abre en Especies. Identificar una foto de la galería, sin conexión.
+- tapOn: 'Identificar'
+- extendedWaitUntil:
+    visible: 'Elegir una foto de la galería para identificar'
+    timeout: 30000
+- waitForAnimationToEnd
+- takeScreenshot: 02-identificar
+- tapOn: 'Elegir una foto de la galería para identificar'
+- tapOn: 'Photo taken on.*'
+- extendedWaitUntil:
+    visible: 'Candidata sin confirmar'
+    timeout: 90000
+- assertVisible: 'Ulmo'
+- assertVisible: 'Es una sugerencia, no una identificación verificada.'
+- waitForAnimationToEnd
+- takeScreenshot: 03-sugerencia
+- tapOn: 'Sumar Ulmo a tu guía de campo'
+- assertVisible: 'Ulmo está en tu guía de campo.*'
+
+# Wilo responde con la ficha y la cita; sobre lo que no sabe, se abstiene.
+- tapOn: '¿Dónde crece\?'
+- extendedWaitUntil:
+    visible: 'Fuentes?'
+    timeout: 20000
+- takeScreenshot: 04-wilo-responde
+- tapOn: 'Pregunta para Wilo'
+- inputText: 'Se puede comer?'
+- tapOn: 'Enviar pregunta'
+- assertVisible: 'No doy información sobre comer.*'
+- hideKeyboard
+- takeScreenshot: 05-wilo-se-abstiene
+- tapOn: 'Volver a la cámara'
+
+# Anotar un sendero.
+- tapOn: 'Mapa'
+- tapOn: 'Abrir Parque Nacional Puyehue.*'
+- waitForAnimationToEnd
+- takeScreenshot: 06-parque-sin-conexion
+- tapOn: 'Ver los senderos de.*'
+- waitForAnimationToEnd
+- assertNotVisible: 'Cargando mapa base…'
+- takeScreenshot: 07-senderos
+- repeat:
+    times: 12
+    while:
+      notVisible: '.*Salto del Pudú.*'
+    commands:
+      - swipe:
+          start: 50%, 80%
+          end: 50%, 62%
+- tapOn: '.*Salto del Pudú.*'
+- scrollUntilVisible:
+    element: 'Lo recorrí hoy'
+- tapOn: 'Lo recorrí hoy'
+- assertVisible: 'Sumado a tu diario con la fecha de hoy.'
+- takeScreenshot: 08-sendero-anotado
+
+# Al volver a abrir la app sigue todo.
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: 'Diario'
+    timeout: 60000
+- assertNotVisible: '¡Hola, soy Wilo!'
+- tapOn: 'Diario'
+- waitForAnimationToEnd
+- takeScreenshot: 09-diario
+- scrollUntilVisible:
+    element: 'Ulmo, en tu guía desde.*'
+- scrollUntilVisible:
+    element: 'Senderos'
+    direction: UP
+- tapOn: 'Senderos'
+- scrollUntilVisible:
+    element: '.*Salto del Pudú.*'
+- takeScreenshot: 10-diario-senderos
+- tapOn: 'Perfil'
+- waitForAnimationToEnd
+- takeScreenshot: 11-perfil
+- tapOn: 'Especies'
+- waitForAnimationToEnd
+- takeScreenshot: 12-especies

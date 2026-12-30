@@ -12,7 +12,7 @@ import { type NameLayout, SpeciesDetail, SpeciesHero } from '@/features/catalog/
 import { apiErrorMessage } from '@/features/api-error-message';
 import { useTaxon } from '@/features/catalog/use-taxon';
 import { t } from '@/i18n/es-CL';
-import { BackIcon, BookmarkIcon, Button, IconButton, LoadingState, radius, space, Text, useTheme } from '@/ui';
+import { BackIcon, BookmarkIcon, Button, IconButton, LoadingState, radius, space, SystemNavigationBackdrop, Text, useTheme } from '@/ui';
 
 export default function SpeciesDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -127,6 +127,7 @@ export default function SpeciesDetailScreen() {
           </IconButton>
         ) : null}
       </View>
+      <SystemNavigationBackdrop />
     </View>
   );
 }

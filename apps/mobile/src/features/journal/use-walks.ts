@@ -1,22 +1,23 @@
-import { mockWalks } from '@/features/journal/mock-walks';
-import type { Walk } from '@/features/journal/walks';
-import { createMemoryStore } from '@/features/memory-store';
-import { type QueryResult, resolved } from '@/features/query-result';
+import { parseWalks, removeLastWalk, type Walk } from '@/features/journal/walks';
+import { localIsoDate } from '@/features/local-date';
+import { createPersistentStore } from '@/features/persistent-store';
+import { fromStore, type QueryResult } from '@/features/query-result';
 
-// MOCK: los recorridos parten de `mock-walks.ts`. Completar el sendero de demostración en el Mapa
-// suma uno en memoria, para que el Diario lo refleje; se pierde al cerrar la app.
+// Senderos recorridos, guardados en el dispositivo. Los registra la persona desde la ficha del sendero.
 
-const walks = createMemoryStore(resolved(mockWalks));
+const walks = createPersistentStore<Walk[]>({ key: 'bosque-vivo/walks/v1', initial: [], parse: parseWalks });
 
-/** Fecha local AAAA-MM-DD (no UTC: un recorrido de noche no pasa al día siguiente). */
-function localIsoDate(date: Date): string {
-  return [date.getFullYear(), date.getMonth() + 1, date.getDate()].map((n) => String(n).padStart(2, '0')).join('-');
+/** Registra un recorrido hecho hoy. */
+export function recordWalk(walk: Omit<Walk, 'completedAt'>, today = new Date()): Promise<boolean> {
+  return walks.update((current) => [...current, { ...walk, completedAt: localIsoDate(today) }]);
 }
 
-/** Registra un recorrido completado hoy. */
-export function recordWalk(walk: Omit<Walk, 'completedAt'>, today = new Date()) {
-  walks.set((current) => resolved([...(current.data ?? []), { ...walk, completedAt: localIsoDate(today) }]));
+/** Deshace el último registro de hoy de ese sendero. */
+export function undoTodaysWalk(trailId: string, today = new Date()): Promise<boolean> {
+  return walks.update((current) => removeLastWalk(current, trailId, localIsoDate(today)));
 }
 
-/** Recorridos completados, del más antiguo al más reciente. */
-export const useWalks: () => QueryResult<Walk[]> = walks.useValue;
+/** Recorridos, del más antiguo al más reciente. */
+export function useWalks(): QueryResult<Walk[]> {
+  return fromStore(walks.useValue());
+}

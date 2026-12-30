@@ -1,4 +1,4 @@
-// Identificación fotográfica (POST /identify). Un candidato es una SUGERENCIA, nunca una
+// Identificación fotográfica, en el teléfono o con POST /identify. Un candidato es una SUGERENCIA, nunca una
 // identificación verificada, aunque la API la acepte (docs/PUBLIC_DEMO.md).
 
 /** Foto tomada con la cámara, lista para el `FormData`. Vive en caché hasta enviarla. */
@@ -15,7 +15,7 @@ export type CapturedPhoto = {
 export type NextPhoto = 'leaf_underside' | 'bark' | 'complete_leaf' | 'flowers_or_fruit_if_present' | 'closer_view';
 
 type Common = {
-  /** `provider: "mock"`: no lo produjo Meta; la UI lo rotula como de prueba. */
+  /** `provider: "mock"` de un backend de desarrollo: la UI lo rotula como de prueba. */
   simulated: boolean;
   message: string;
   limitations: string[];
@@ -31,6 +31,8 @@ export type IdentifyOutcome =
     evidence: string;
     contradictoryEvidence: string[];
     observedTraits: string[];
+    /** Otras especies del catálogo que tampoco se descartan, de la más a la menos parecida. */
+    alternatives: string[];
   })
   | (Common & {
     kind: 'insufficient';
