@@ -154,3 +154,11 @@ Reglas que añade la [visión de ecosistema](PRODUCT_VISION_ECOSYSTEM.md):
   (prohibidos sin autorización de CONAF).
 - **Imagen conceptual de UX.** Aportada en el encargo, no se versiona sin revisar sus
   derechos.
+
+## Entrenamiento con fotos y videos Hepta — 30-12-2026
+
+La dirección del proyecto pidió retirar la prohibición de entrenar modelos con las fotos y
+videos Hepta autorizados. Reemplaza solo esa frase en las secciones del 30-10-2026. El
+entrenamiento es privado: medios, anotaciones, derivados y pesos quedan fuera de Git,
+worktrees y CI, y no se publican. No se amplía a LiDAR ni a imágenes aéreas de terceros.
+Las evaluaciones siguen separando los datos de entrenamiento de los de prueba.
